@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2">
+<link rel="shortcut icon" type="image/png" href="./icon-192.png?v=2">
 <meta name="theme-color" content="#1b2540">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -687,6 +689,20 @@ function show(t,fromPop=false){if(!TABS.includes(t)||t===curTab)return;
  $('navInd').style.transform='translateX('+(TABS.indexOf(t)*100)+'%)';window.scrollTo(0,0);refresh()}
 TABS.forEach(x=>$('n-'+x).onclick=()=>show(x));
 history.replaceState({gaita:true,kind:'root',tab:'home'},'');
+window.__gaitaHandleBack=function(){
+ const overlays=['mh','res','play','thPlay','tunerPlay','stagePlay','diaryPlay','routinePlay'];
+ const active=overlays.find(id=>{const el=$(id);return el&&getComputedStyle(el).display!=='none'});
+ if(active){
+  if(history.state&&history.state.gaita&&history.state.kind==='overlay'){history.back();return true}
+  if(active==='res'||active==='mh')$(active).style.display='none';
+  else if(active==='play'){stopDemo();running=false;$('start').textContent='▶ Começar';$(active).style.display='none';refresh()}
+  else{$(active).style.display='none';if(active==='thPlay'||active==='stagePlay'||active==='diaryPlay'||active==='routinePlay')refresh()}
+  return true;
+ }
+ if(history.state&&history.state.gaita&&history.state.kind==='tab'){history.back();return true}
+ if(curTab!=='home'){show('home');return true}
+ return false;
+};
 window.addEventListener('popstate',e=>{
  const overlays=['mh','res','play','thPlay','tunerPlay','stagePlay','diaryPlay','routinePlay'];
  const active=overlays.find(id=>{const el=$(id);return el&&getComputedStyle(el).display!=='none'});
