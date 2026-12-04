@@ -5,7 +5,7 @@ const CACHE = CACHE_PREFIX + 'v17';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './fundo-natureza.webp', './mascote-bem-te-vi.png', './mascote-bem-te-vi-tocando.png',
-  './textura-tronco.svg', './gaita-architecture.js', './cloud-config.example.js'
+  './textura-tronco.svg', './gaita-architecture.js', './gaita-audio.js', './cloud-config.example.js'
 ];
 const APP_ASSETS = new Set(FILES.map(file => new URL(file, self.location.href).href));
 
