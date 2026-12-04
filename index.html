@@ -471,6 +471,7 @@ nav button.act{color:#ffe18a}
 <div id="res"><div class="card"><div class="mas" id="mRes" data-m="idle" style="width:96px;margin:0 auto -4px"></div><h2 id="rt"></h2><div id="rs" style="font-size:34px"></div><p id="rd"></p>
  <button class="go big" id="rNext" style="margin-bottom:8px">Próxima</button><button class="big" id="rAgain" style="margin-bottom:8px">↻ Repetir</button><button class="big" id="rExit">Sair</button></div></div>
 
+<script src="./gaita-audio.js"></script>
 <script src="./gaita-architecture.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -736,14 +737,10 @@ $('mRetry').onclick=()=>{$('mh').style.display='none';ensureMic()};
 $('mClose').onclick=()=>{$('mh').style.display='none'};
 $('micTop').onclick=()=>micOn?stopMic():ensureMic();
 function detect(){
-  an.getFloatTimeDomainData(buf);const sr=actx.sampleRate,N=1024;
-  let e=0;for(let i=0;i<N;i++)e+=buf[i]*buf[i];if(Math.sqrt(e/N)<0.01)return null;
-  const lo=Math.floor(sr/2300),hi=Math.floor(sr/200),c=new Float32Array(hi+2);let mx=0;
-  for(let l=lo;l<=hi;l++){let a=0,b=0;for(let i=0;i<N;i++){a+=buf[i]*buf[i+l];b+=buf[i]*buf[i]+buf[i+l]*buf[i+l]}c[l]=2*a/(b||1);if(c[l]>mx)mx=c[l]}
-  if(mx<0.6)return null;
-  for(let l=lo+1;l<hi;l++)if(c[l]>=0.9*mx&&c[l]>=c[l-1]&&c[l]>=c[l+1]){
-    const f=sr/(l+(c[l+1]-c[l-1])/(2*(2*c[l]-c[l-1]-c[l+1])||1));return Math.round(69+12*Math.log2(f/440))}
-  return null;
+  if(!an||!actx||!window.GaitaAudio)return null;
+  an.getFloatTimeDomainData(buf);
+  const result=window.GaitaAudio.detect(buf,actx.sampleRate,{minHz:180,maxHz:1800,minRms:0.008,minConfidence:0.78});
+  return result?Math.round(result.midi):null;
 }
 function beep(m){try{ac();harmNote(440*Math.pow(2,(m-69)/12),actx.currentTime,.4,'b',.7)}catch(e){}}
 
