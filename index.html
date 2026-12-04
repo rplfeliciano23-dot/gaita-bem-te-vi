@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#285b36">
+<meta name="theme-color" content="#1b2540">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -491,7 +491,14 @@ function normalizeState(value){
  if(!isRecord(state.th))state.th={};
  if(!isRecord(state.chk))state.chk={};
  if(!isRecord(state.skills))state.skills={};
- if(!isRecord(state.cals))state.cals={};
+ const clampNumber=(v,min,max,fallback=0)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):fallback;
+ const clampInt=(v,min,max)=>Math.round(clampNumber(v,min,max,0));
+ state.done=Object.fromEntries(Object.entries(state.done).filter(([k])=>typeof k==='string'&&k.length<=80).map(([k,v])=>[k,clampInt(v,0,3)]));
+ state.best=Object.fromEntries(Object.entries(state.best).filter(([k,v])=>typeof k==='string'&&k.length<=120&&isRecord(v)).map(([k,v])=>[k,{acc:clampNumber(v.acc,0,1,0),st:clampInt(v.st,0,3)}]));
+ state.fav=Object.fromEntries(Object.entries(state.fav).filter(([k,v])=>typeof k==='string'&&k.length<=100&&v===true).map(([k])=>[k,true]));
+ state.th=Object.fromEntries(Object.entries(state.th).filter(([k])=>typeof k==='string'&&k.length<=80).map(([k,v])=>[k,clampInt(v,0,3)]));
+ state.chk=Object.fromEntries(Object.entries(state.chk).filter(([k,v])=>typeof k==='string'&&k.length<=80&&isRecord(v)).map(([k,v])=>[k,Object.fromEntries(Object.entries(v).filter(([i,b])=>/^\\d{1,3}$/.test(i)&&typeof b==='boolean'))]));
+ state.skills=Object.fromEntries(Object.entries(state.skills).filter(([k])=>/^\\d{1,2}$/.test(k)).map(([k,v])=>[k,clampInt(v,0,2)]));
  state.cals=Object.fromEntries(Object.entries(state.cals).filter(([k,v])=>Number.isInteger(Number(k))&&Number(k)>=0&&Number(k)<=127&&Number.isFinite(Number(v))).map(([k,v])=>[k,Math.max(-150,Math.min(150,Math.round(Number(v))))]));
  if(!Array.isArray(state.imp))state.imp=[];
  state.imp=state.imp.filter(x=>isRecord(x)&&typeof x.t==='string'&&Array.isArray(x.raw)).map(x=>({
@@ -504,8 +511,13 @@ function normalizeState(value){
  if(!isRecord(state.rt))state.rt={day:'',done:{},tot:40};
  if(!isRecord(state.rt.done))state.rt.done={};
  if(![15,30,40,60].includes(Number(state.rt.tot)))state.rt.tot=40;
- state.xp=Math.max(0,Number(state.xp)||0);
- state.streak=Math.max(0,Number(state.streak)||0);
+ state.xp=clampNumber(state.xp,0,1000000000,0);
+ state.streak=clampInt(state.streak,0,100000,0);
+ if(typeof state.last!=='string')state.last='';
+ if(![5,10,15].includes(Number(state.goal)))state.goal=10;
+ if(!['both','tab','note'].includes(state.view))state.view='both';
+ if(typeof state.sfx!=='boolean')state.sfx=true;
+ if(typeof state.oct!=='boolean')state.oct=true;
  state.g=Number.isFinite(Number(state.g))?Math.max(-600,Math.min(600,Number(state.g))):0;
  state.tol=Number.isFinite(Number(state.tol))?Math.max(25,Math.min(70,Number(state.tol))):50;
  state.gate=Number.isFinite(Number(state.gate))?Math.max(.001,Math.min(.02,Number(state.gate))):.003;
@@ -557,7 +569,8 @@ const WORK=[
  {id:'w4',t:'Saltos entre furos',desc:'Mire o furo certo sem olhar',seq:'2b 5b 3b 6b 4b 7d',d:1.5,bpm:60},
  {id:'w5',t:'Bends: furos 2 e 3',desc:'Dobre a nota aspirando',seq:'2d 2d1 2d 3d 3d1 3d 3d2 3d',d:2,bpm:50},
  {id:'w6',t:'Bend no furo 4',desc:'O primeiro bend, meio tom para baixo',seq:'4d 4d1 4d 4d1 4d',d:2,bpm:50},
- {id:'w7',t:'Escala de blues (2ª posição)',desc:'Sol, Si bemol, Dó, Ré bemol, Ré, Fá',seq:'2d 3d1 4b 4d1 4d 5d',d:1.5,bpm:60}
+ {id:'w7',t:'Escala de blues (2ª posição)',desc:'Sol, Si bemol, Dó, Ré bemol, Ré, Fá',seq:'2d 3d1 4b 4d1 4d 5d',d:1.5,bpm:60},
+ {id:'w8',t:'Bends nos furos 1 e 5',desc:'Controle os bends graves e o bend do furo 5',seq:'1d 1d1 1d2 1d1 1d 5d 5d1 5d',d:2,bpm:45}
 ];
 const MNO={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const SQ=q=>{let t=0;const o=[];q.split(' ').forEach(x=>{const a=x.split(':'),d=+a[1];if(a[0]!='R'){const m=/^([A-G])(b|#)?(\d)$/.exec(a[0]);o.push({m:12*(+m[3]+1)+MNO[m[1]]+(m[2]=='#'?1:m[2]=='b'?-1:0),t,d})}t+=d});return o};
@@ -606,7 +619,7 @@ const ST=[
   th:['t18','t9','g9','t20'],act:['a_alt','w3','w4','l6','a_esc','a_art'],songs:['Twinkle Twinkle Little Star','Row Row Row Your Boat','Frère Jacques','Ode à Alegria'],
   chk:['Alterno sopro e aspiração com precisão','Toco a escala maior de memória','Mantenho o tempo com o metrônomo (60 BPM)','Controlo a dinâmica: toco baixo e alto sem desafinar']},
  {id:3,t:'Técnicas intermediárias',ic:'🌀',obj:'Bending, vibrato, concha das mãos, bloqueio de língua, trinados, acordes e primeiras improvisações.',crit:'Atingir e sustentar um bend; vibrato controlado; trinado limpo.',
-  th:['t6','t15','t10','t13','t12','t11','g3'],act:['l7','l8','w6','w5','a_trill'],songs:['London Bridge','Au Clair de la Lune','Três Ratinhos Cegos (trecho)'],
+  th:['t6','t15','t10','t13','t12','t11','g3'],act:['l7','l8','w6','w5','w8','a_trill'],songs:['London Bridge','Au Clair de la Lune','Três Ratinhos Cegos (trecho)'],
   chk:['Atinjo e sustento um bend no furo 4','Faço um vibrato controlado em uma nota longa','Abro e fecho a concha das mãos (efeito wah)','Toco um acorde ou uma oitava com bloqueio de língua','Improviso com 3 notas']},
  {id:4,t:'Harmonia e posições',ic:'🎼',obj:'Teoria musical, intervalos, campo harmônico, pentatônicas, 1ª, 2ª e 3ª posições, blues de 12 compassos e acompanhamento.',crit:'Tocar as escalas das 3 primeiras posições e um blues de 12 compassos.',
   th:['g4','g5','g6','g17','t19','t22'],act:['a_pent','w7','a_pos3','a_blues12'],songs:['Pentatônica de Dó (original)','Blues Lento em G (original)','Escada do Blues (original)'],
@@ -639,7 +652,7 @@ function mapNotes(m){
 }
 function mapNote(m,prev){const c=mapNotes(m);if(!c.length)return null;if(prev)c.sort((a,b)=>Math.abs(a.h-prev)-Math.abs(b.h-prev));return c[0]}
 const midiOf=(h,d,b)=>(d=='b'?BLOW:DRAW)[h-1]+KEY()-(b||0);
-const BD={d:{1:[1],2:[1,2],3:[1,2,3],4:[1],6:[1]},b:{8:[1],9:[1],10:[1,2]}};
+const BD={d:{1:[1,2],2:[1,2],3:[1,2,3],4:[1],5:[1],6:[1]},b:{8:[1],9:[1],10:[1,2]}};
 function bendCands(m,k,c){[['b',BLOW],['d',DRAW]].forEach(([dr,T])=>{const o=BD[dr];for(const h in o)o[h].forEach(b=>{if(T[h-1]+k-b==m)c.push({h:+h,dir:dr,bd:b})})})}
 
 /* telas */
@@ -749,6 +762,7 @@ function openSong(s){
   for(let sh=-24;sh<=24;sh++){const c=s.raw.reduce((a,n)=>{const r=mapNote(n.m+sh);return a+(r?(r.bd?.6:1):0)},0);if(c>bc||(c==bc&&Math.abs(sh)<Math.abs(best))){bc=c;best=sh}}
   let prev=0;notes=[];
   s.raw.forEach(n=>{const r=mapNote(n.m+best,prev);if(r){prev=r.h;notes.push({m:n.m+best,t:n.t,d:n.d,h:r.h,dir:r.dir,bd:r.bd,s:'p',hit:false})}});
+  if(!notes.length){toast('Esta música não tem notas compatíveis com o mapa atual da gaita. Escolha outra música ou confira o tom selecionado.');return}
   begin(s.t,s.bpm,'wait',s.raw.length-notes.length,best);
 }
 function begin(title,bpm,md,skipped,shift){
@@ -772,7 +786,15 @@ function update(flash){
   notes.forEach((x,i)=>{const c=$('ch'+i);c.className='chip '+x.dir+(x.s=='ok'?' ok':x.s=='bad'?' bad':'')+(i==cur?' cur':'')+(inR(i)?'':' out');if(ctx&&ctx.ear)c.innerHTML=chipHtml(x)});
   const c=$('ch'+cur);if(c)c.scrollIntoView({inline:'center',block:'nearest'});
 }
-const setHit=n=>{if(n.s!='bad'){n.s='ok';hits++;vib(20);mHit()}},setBad=n=>{if(n.s!='bad'){n.s='bad';errs++;vib([40,40,40]);mMiss(n)}};
+function setHit(n){
+ if(!n||n.s==='ok')return;
+ if(n.s==='bad')errs=Math.max(0,errs-1);
+ n.s='ok';hits++;vib(20);mHit();
+}
+function setBad(n){
+ if(!n||n.s!=='p')return;
+ n.s='bad';errs++;vib([40,40,40]);mMiss(n);
+}
 
 $('start').onclick=async()=>{
   if(running){running=false;$('start').textContent='▶ Começar';return}
@@ -785,6 +807,19 @@ $('mode').onchange=()=>{mode=$('mode').value;reopen()};
 $('bpm').oninput=()=>$('bpmv').textContent=$('bpm').value;
 $('back').onclick=()=>{if(history.state&&history.state.kind==='overlay'&&history.state.overlay==='play')history.back();else{stopDemo();running=false;$('play').style.display='none';refresh()}};
 
+function scheduleReview(activityId,title,accuracy){
+ if(!window.GaitaArchitecture||typeof window.GaitaArchitecture.nextReview!=='function')return;
+ S.learning=isRecord(S.learning)?S.learning:{};
+ S.learning.reviews=isRecord(S.learning.reviews)?S.learning.reviews:{};
+ const score=Math.max(0,Math.min(1,Number(accuracy)||0));
+ const previous=S.learning.reviews[activityId]||{};
+ const repetitions=score>=0.8?Math.max(0,Number(previous.repetitions)||0)+1:0;
+ S.learning.reviews[activityId]={
+  title:String(title||'Atividade').slice(0,100),
+  score,repetitions,lastAttemptAt:new Date().toISOString(),
+  dueAt:window.GaitaArchitecture.nextReview({score,repetitions,now:Date.now()})
+ };
+}
 function finish(){
   running=false;done=true;$('start').textContent='↻ Repetir';
   const tot=hits+errs,acc=tot?hits/tot:0,st=acc>=.9?3:acc>=.75?2:acc>=.6?1:0;
@@ -793,6 +828,7 @@ function finish(){
     const title=ctx.type==='lesson'?LES[ctx.i].t:ctx.type==='work'?WORK[ctx.i].t:ctx.type==='act'?ctx.a.t:ctx.s.t;
     const activityId=ctx.type==='lesson'?LES[ctx.i].id:ctx.type==='work'?WORK[ctx.i].id:ctx.type==='act'?ctx.id:ctx.s.t;
     try{S=window.GaitaArchitecture.recordAttempt(S,{activityType:ctx.type,activityId,title,accuracy:acc,stars:st,hits,errors:errs,mode,practice:isPractice()})}catch(e){console.warn('Não foi possível registrar a tentativa de aprendizagem',e)}
+    scheduleReview(activityId,title,acc);
   }
   const bk=ctx.type=='lesson'?'l:'+LES[ctx.i].id:ctx.type=='work'?'w:'+WORK[ctx.i].id:ctx.type=='act'?'a:'+ctx.id:'s:'+ctx.s.t;S.best=S.best||{};const pb=S.best[bk];let rec=false;
   if(!pb||acc>pb.acc){S.best[bk]={acc,st:Math.max(st,pb?pb.st:0)};rec=!!pb}else if(st>pb.st)pb.st=st;
@@ -1432,13 +1468,14 @@ const TH=[
 
 ];
 let TQ=null;
+function theoryUnlocked(i){return i===0||!!(S.th&&S.th[TH[i-1].id])}
 function renderTheory(){const l=$('theoryList');if(!l)return;l.innerHTML='';
- TH.forEach((t,i)=>{const u=true,st=(S.th||{})[t.id]||0,b=document.createElement('button');
+ TH.forEach((t,i)=>{const u=theoryUnlocked(i),st=(S.th||{})[t.id]||0,b=document.createElement('button');
   if(t.u){const h=document.createElement('div');h.style.cssText='font-weight:900;margin:16px 0 8px;font-size:15px;color:var(--mut)';h.textContent=t.u;l.appendChild(h)}
-  b.className='item'+(u?'':' lock');
+  b.className='item'+(u?'':' lock');b.disabled=!u;b.setAttribute('aria-disabled',String(!u));
   b.innerHTML=`<span class="ic" style="background:var(--blow)">${u?t.ic:'🔒'}</span><span>${t.t}<small>${st?'★'.repeat(st)+'☆'.repeat(3-st):u?'Novo':'Complete a anterior'}</small></span>`;b.onclick=()=>{if(u)openTheory(i)};l.appendChild(b)});
  const rv=document.createElement('button');rv.className='item';rv.style.marginTop='16px';rv.innerHTML='<span class="ic" style="background:var(--draw)">🔁</span><span>Revisão rápida<small>6 perguntas das lições que você já fez</small></span>';rv.onclick=openReview;l.appendChild(rv)}
-function openTheory(i){const t=TH[i];TQ={kind:'lesson',id:t.id,steps:t.steps.slice(),i:0,wrong:0};navPush('overlay',{overlay:'thPlay'});$('thPlay').style.display='block';thRender()}
+function openTheory(i,fromStage=false){const t=TH[i];if(!t)return;if(!fromStage&&!theoryUnlocked(i)){toast('Conclua a aula anterior para desbloquear esta.');return}TQ={kind:'lesson',id:t.id,steps:t.steps.slice(),i:0,wrong:0};navPush('overlay',{overlay:'thPlay'});$('thPlay').style.display='block';thRender()}
 function openReview(){const pool=[];TH.forEach(t=>{if(S.th&&S.th[t.id])t.steps.forEach(x=>{if(x.k=='q')pool.push(x)})});
  if(pool.length<3){toast('Complete uma lição primeiro');return}
  pool.sort(()=>Math.random()-.5);TQ={kind:'review',steps:pool.slice(0,6),i:0,wrong:0};navPush('overlay',{overlay:'thPlay'});$('thPlay').style.display='block';thRender()}
@@ -1463,7 +1500,10 @@ function thFinish(){
  const theoryQuestions=TQ.steps.filter(x=>x.k==='q'&&!x.r).length;
  const theoryAccuracy=theoryQuestions?Math.max(0,Math.min(1,(theoryQuestions-w)/theoryQuestions)):1;
  if(window.GaitaArchitecture&&typeof window.GaitaArchitecture.recordAttempt==='function'){
-  try{S=window.GaitaArchitecture.recordAttempt(S,{activityType:TQ.kind==='lesson'?'theory':'review',activityId:TQ.id||'quick-review',title:TQ.kind==='lesson'?(TH.find(x=>x.id===TQ.id)?.t||'Aula teórica'):'Revisão rápida',accuracy:theoryAccuracy,stars,errors:w,hits:Math.max(0,theoryQuestions-w),mode:'theory',practice:false})}catch(e){console.warn('Não foi possível registrar a revisão teórica',e)}
+  const reviewId=TQ.kind==='lesson'?TQ.id||'theory-lesson':'quick-review';
+  const reviewTitle=TQ.kind==='lesson'?(TH.find(x=>x.id===TQ.id)?.t||'Aula teórica'):'Revisão rápida';
+  try{S=window.GaitaArchitecture.recordAttempt(S,{activityType:TQ.kind==='lesson'?'theory':'review',activityId:reviewId,title:reviewTitle,accuracy:theoryAccuracy,stars,errors:w,hits:Math.max(0,theoryQuestions-w),mode:'theory',practice:false})}catch(e){console.warn('Não foi possível registrar a revisão teórica',e)}
+  scheduleReview('theory:'+reviewId,reviewTitle,theoryAccuracy);
  }
  save();$('thProg').style.width='100%';
  $('thBody').innerHTML=`<div class="card" style="text-align:center"><h2>${w==0?'Perfeito! 🎉':'Concluído!'}</h2>${isL?`<div style="font-size:38px;color:#ffc800">${'★'.repeat(stars)}<span style="color:var(--bd)">${'★'.repeat(3-stars)}</span></div>`:''}<p>${w} erro(s) · +${gain} XP</p></div>`;
@@ -1514,7 +1554,7 @@ function renderStageDetail(){
  const x=stageId==0?DIAG:ST[stageId-1],box=$('stageBody'),diag=stageId==0;$('stageT').textContent=(diag?'':'Etapa '+x.id+' · ')+x.t;box.innerHTML='';
  const sec=t=>{const w=document.createElement('div');w.innerHTML='<div class="sg">'+t+'</div>';box.appendChild(w);return w};
  box.insertAdjacentHTML('beforeend',`<div class="card"><p style="line-height:1.5;margin:0">${x.obj}</p>${x.crit?`<p class="mut" style="margin:8px 0 0"><b>Para avançar:</b> ${x.crit}</p>`:''}</div>`);
- if(x.th.length){const w=sec('📖 Teoria');x.th.forEach(id=>{const i=TH.findIndex(t=>t.id==id);if(i<0)return;const t=TH[i],st=(S.th||{})[id]||0;w.appendChild(mkItem(t.ic,'var(--blow)',t.t,st?dots(st):'Novo',()=>openTheory(i)))})}
+ if(x.th.length){const w=sec('📖 Teoria');x.th.forEach(id=>{const i=TH.findIndex(t=>t.id==id);if(i<0)return;const t=TH[i],st=(S.th||{})[id]||0;w.appendChild(mkItem(t.ic,'var(--blow)',t.t,st?dots(st):'Novo',()=>openTheory(i,true)))})}
  if(x.act.length){const w=sec('🎯 Atividades práticas');x.act.forEach(id=>{const a=getAct(id);if(!a)return;const st=stars(id);w.appendChild(mkItem(st?'★':'▶','var(--ok)',a.t,(a.desc?a.desc+' · ':'')+(st?dots(st):'Faça pelo menos 60%'),()=>{$('pmode').value='play';a.open()}))})}
  if(x.songs.length){const w=sec('🎵 Repertório');x.songs.forEach(t=>{const so=findSong(t);if(!so)return;const bs=(S.best||{})['s:'+t];w.appendChild(mkItem('♪','var(--blow)',t,bs?dots(bs.st)+' '+Math.round(bs.acc*100)+'%':'Novo',()=>{$('pmode').value='play';openSong(so)}))})}
  if(x.perf)box.insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:12px"><b>Repertório de performance</b><div class="xp"><i style="width:${Math.min(100,perfCount()/x.perf*100)}%"></i></div><span class="mut">${Math.min(perfCount(),x.perf)} de ${x.perf} músicas com 3 estrelas</span></div>`);
@@ -1539,6 +1579,8 @@ function renderDiary(){const b=$('diaryBody'),dn=ST.filter(stageDone).length,cs=
  h+='<div class="sg">Prazos de referência</div><div class="card mut" style="line-height:1.6">1 a 3 meses: fundamentos e melodias · 3 a 6 meses: controle técnico · 6 a 12 meses: repertório e improvisação inicial · 1 a 2 anos: nível intermediário sólido · 2 a 4 anos: avançado · 4 anos ou mais: identidade e performance. São referências, não garantias.</div>';
  const attempts=(S.learning&&Array.isArray(S.learning.attempts)?S.learning.attempts:[]).slice(-8).reverse();
  h+=`<div class="sg">Últimas tentativas</div><div class="card">${attempts.length?attempts.map(a=>{const pct=Math.round(Math.max(0,Math.min(1,Number(a.accuracy)||0))*100);const when=a.at?new Date(a.at).toLocaleString('pt-BR'):'Data não informada';return `<div class="srow"><span><b>${escapeHTML(a.title||'Atividade')}</b><br><small class="mut">${escapeHTML(when)}</small></span><span>${pct}% · ${'★'.repeat(Math.max(0,Math.min(3,Number(a.stars)||0)))}</span></div>`}).join(''):'<span class="mut">Seu histórico de desempenho aparecerá aqui depois das próximas atividades concluídas.</span>'}</div>`;
+ const reviews=Object.entries(S.learning&&isRecord(S.learning.reviews)?S.learning.reviews:{}).filter(([,r])=>isRecord(r)&&Number.isFinite(Date.parse(r.dueAt||''))).sort((a,b)=>Date.parse(a[1].dueAt)-Date.parse(b[1].dueAt)).slice(0,8);
+ h+=`<div class="sg">Revisões recomendadas</div><div class="card">${reviews.length?reviews.map(([id,r])=>{const due=Date.parse(r.dueAt),when=new Date(due).toLocaleDateString('pt-BR'),label=due<=Date.now()?'Revisar agora':'Próxima revisão: '+when;return `<div class="srow"><span><b>${escapeHTML(r.title||id)}</b><br><small class="mut">${label}</small></span><span>${Math.round(Math.max(0,Math.min(1,Number(r.score)||0))*100)}%</span></div>`}).join(''):'<span class="mut">As revisões serão programadas após você concluir aulas e atividades.</span>'}</div>`;
  b.innerHTML=h;b.querySelectorAll('select[data-sk]').forEach(sel=>sel.onchange=()=>{S.skills=S.skills||{};S.skills[sel.dataset.sk]=+sel.value;save()});$('dnote').oninput=()=>{S.dnote=$('dnote').value;save()}}
 $('diaBtn').onclick=()=>{renderDiary();navPush('overlay',{overlay:'diaryPlay'});$('diaryPlay').style.display='block'};
 $('diaryClose').onclick=()=>{if(history.state&&history.state.kind==='overlay'&&history.state.overlay==='diaryPlay')history.back();else $('diaryPlay').style.display='none'};
