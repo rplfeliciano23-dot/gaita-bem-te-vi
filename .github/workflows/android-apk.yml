@@ -1,0 +1,104 @@
+name: Gerar APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "index.html"
+      - "gaita-architecture.js"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "icon-*.png"
+      - "*.svg"
+      - "*.webp"
+      - "*.jpg"
+      - "*.jpeg"
+      - "*.js"
+      - "package.json"
+      - "capacitor.config.json"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compilar aplicativo Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Instalar Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Preparar arquivos web do aplicativo
+        shell: bash
+        run: |
+          mkdir -p www
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              .git/*|.github/*|android/*|www/*|node_modules/*|package.json|package-lock.json|capacitor.config.json|resources/*)
+                continue
+                ;;
+            esac
+            mkdir -p "www/$(dirname "$file")"
+            cp "$file" "www/$file"
+          done < <(git ls-files -z)
+
+      - name: Criar projeto Android
+        run: npx cap add android
+
+      - name: Habilitar microfone do afinador
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          android = "{http://schemas.android.com/apk/res/android}"
+          required = (
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+          )
+          existing = {
+              item.get(android + "name")
+              for item in root.findall("uses-permission")
+          }
+          for permission in required:
+              if permission not in existing:
+                  node = ET.Element("uses-permission")
+                  node.set(android + "name", permission)
+                  root.insert(0, node)
+          ET.indent(tree, space="    ")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          PY
+
+      - name: Sincronizar arquivos e plugins
+        run: npx cap sync android
+
+      - name: Compilar APK de instalação
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Publicar APK para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaita-bem-te-vi-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
