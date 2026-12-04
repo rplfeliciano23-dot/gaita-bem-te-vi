@@ -89,11 +89,11 @@ nav button.act{color:var(--blow)}nav button.act .ni{animation:bounce .5s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes inR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes inL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
-#navFlight{position:fixed;z-index:9999;left:5vw;bottom:10vh;width:min(24vw,112px);aspect-ratio:917/1152;pointer-events:none;opacity:0;visibility:hidden;transform-origin:center;filter:drop-shadow(0 8px 10px rgba(25,35,20,.24))}
-#navFlight.fly{visibility:visible;opacity:1;animation:mascotScreenFlight .96s cubic-bezier(.42,0,.24,1) both}
-#navFlight::before{content:"";position:absolute;inset:0;background:var(--mimg) center/contain no-repeat;animation:mascotWingBeat .18s ease-in-out infinite alternate}
-@keyframes mascotScreenFlight{0%{transform:translate(0,0) scale(.72) rotate(-8deg)}43%{transform:translate(48vw,-43vh) scale(1.22) rotate(12deg)}56%{transform:translate(48vw,-43vh) scale(1.22) rotate(12deg)}100%{transform:translate(0,0) scale(.72) rotate(-8deg)}}
-@keyframes mascotWingBeat{from{filter:brightness(1);transform:rotate(-2deg)}to{filter:brightness(1.08);transform:rotate(2deg)}}
+#navFlight{position:fixed;z-index:9999;left:5vw;bottom:10vh;width:min(24vw,112px);aspect-ratio:917/1152;pointer-events:none;opacity:0;visibility:hidden;transform-origin:50% 50%;filter:drop-shadow(0 8px 10px rgba(25,35,20,.24))}
+#navFlight.fly{visibility:visible;opacity:1;animation:mascotScreenFlight 1.36s cubic-bezier(.38,.02,.22,1) both}
+#navFlight::before{content:"";position:absolute;inset:0;background:var(--mimg) center/contain no-repeat;transform-origin:50% 48%;animation:mascotWingBeat .13s ease-in-out infinite alternate}
+@keyframes mascotScreenFlight{0%{transform:translate(0,0) scale(.72) rotate(-9deg)}18%{transform:translate(12vw,-12vh) scale(1.12) rotate(2deg)}43%{transform:translate(43vw,-39vh) scale(3.05) rotate(8deg)}51%{transform:translate(43vw,-39vh) scale(3.05) rotate(8deg)}72%{transform:translate(24vw,-22vh) scale(1.75) rotate(-2deg)}100%{transform:translate(0,0) scale(.72) rotate(-9deg)}}
+@keyframes mascotWingBeat{0%{transform:scaleY(.88) scaleX(1.04) rotate(-3deg);filter:brightness(.98)}50%{transform:scaleY(1.08) scaleX(.97) rotate(2deg);filter:brightness(1.08)}100%{transform:scaleY(.9) scaleX(1.03) rotate(-2deg);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){#navFlight.fly{animation-duration:.24s}#navFlight::before{animation:none}}
 
 @keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
@@ -699,7 +699,7 @@ function show(t,fromPop=false){
  const flight=$('navFlight');
  if(!flight||window.matchMedia('(prefers-reduced-motion: reduce)').matches){change();return}
  navBusy=true;flight.classList.remove('fly');void flight.offsetWidth;flight.classList.add('fly');
- setTimeout(change,460);
+ setTimeout(change,650);
  setTimeout(()=>{
   flight.classList.remove('fly');navBusy=false;
   const queued=navQueued;navQueued=null;
