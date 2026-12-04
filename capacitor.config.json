@@ -1,0 +1,6 @@
+{
+  "appId": "com.gaitabemtevi.app",
+  "appName": "Gaita Bem-te-vi",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
