@@ -27,13 +27,34 @@
   }
 
   function evaluatePlacement(scores) {
-    const vals = Object.values(scores || {}).filter(v => Number.isFinite(Number(v))).map(Number);
+    const source = scores && typeof scores === 'object' ? scores : {};
+    const stageKeys = Array.from({ length: 8 }, (_, i) => 'stage' + (i + 1));
+    const hasStageEvidence = stageKeys.some(key => Object.prototype.hasOwnProperty.call(source, key));
+    if (hasStageEvidence) {
+      let recommendedStage = 1;
+      let evidenceCount = 0;
+      const stageResults = {};
+      for (let i = 0; i < stageKeys.length; i++) {
+        const raw = source[stageKeys[i]];
+        const values = Array.isArray(raw) ? raw : [raw];
+        const valid = values.filter(v => Number.isFinite(Number(v))).map(Number).map(v => Math.max(0, Math.min(1, v)));
+        if (!valid.length) break;
+        const score = valid.reduce((sum, value) => sum + value, 0) / valid.length;
+        stageResults[stageKeys[i]] = score;
+        evidenceCount += valid.length;
+        if (score >= 0.75) recommendedStage = i + 1;
+        else break;
+      }
+      const completed = Object.values(stageResults);
+      const average = completed.length ? completed.reduce((sum, value) => sum + value, 0) / completed.length : 0;
+      return { recommendedStage, confidence: Math.min(1, evidenceCount / 8), average, stageResults, evidenceCount };
+    }
+    const vals = Object.values(source).filter(v => Number.isFinite(Number(v))).map(v => Math.max(0, Math.min(1, Number(v))));
     if (!vals.length) return { recommendedStage: 1, confidence: 0, average: 0 };
-    const average = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const average = vals.reduce((sum, value) => sum + value, 0) / vals.length;
     const recommendedStage = average >= 0.90 ? 3 : average >= 0.80 ? 2 : 1;
     return { recommendedStage, confidence: Math.min(1, vals.length / 4), average };
   }
-
   function competencyStatus({ theory = null, practice = null, pitch = null, rhythm = null, selfCheck = null } = {}) {
     const parts = [theory, practice, pitch, rhythm].filter(v => Number.isFinite(v));
     const average = parts.length ? parts.reduce((a, b) => a + b, 0) / parts.length : null;
