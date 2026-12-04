@@ -91,7 +91,7 @@ nav button.act{color:var(--blow)}nav button.act .ni{animation:bounce .5s}
 @keyframes inL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 #navFlight{position:fixed;z-index:9999;left:5vw;bottom:12vh;width:min(42vw,190px);aspect-ratio:160/107;pointer-events:none;opacity:0;visibility:hidden;transform-origin:50% 50%;filter:drop-shadow(0 8px 10px rgba(25,35,20,.24))}
 #navFlight.fly{visibility:visible;animation:mascotScreenFlight 1.5s cubic-bezier(.38,.02,.22,1) both}
-#navFlight::before{content:"";position:absolute;inset:0;background:url('bem-te-vi-voando-144.gif') center/contain no-repeat,var(--mimg) center/contain no-repeat}
+#navFlight::before{content:"";position:absolute;inset:0;background:url('bem-te-vi-voando-144.gif') center/contain no-repeat}
 @keyframes mascotScreenFlight{0%{opacity:0;transform:translate(0,0) scale(.55) rotate(-8deg)}8%{opacity:1}20%{opacity:1;transform:translate(9vw,-10vh) scale(1.05) rotate(1deg)}43%{opacity:1;transform:translate(38vw,-36vh) scale(2.35) rotate(7deg)}52%{opacity:1;transform:translate(38vw,-36vh) scale(2.35) rotate(7deg)}76%{opacity:1;transform:translate(20vw,-18vh) scale(1.45) rotate(-2deg)}100%{opacity:0;transform:translate(0,0) scale(.48) rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){#navFlight.fly{animation-duration:.24s}}
 
