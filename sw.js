@@ -1,9 +1,9 @@
 // Gaita Game | Bem-te-vi interativo v16
 // Cache isolado para não apagar nem devolver arquivos de outros aplicativos no mesmo domínio.
 const CACHE_PREFIX = 'gaita-bem-te-vi-';
-const CACHE = CACHE_PREFIX + 'v16';
+const CACHE = CACHE_PREFIX + 'v17';
 const FILES = [
-  './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
+  './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './fundo-natureza.webp', './mascote-bem-te-vi.png', './mascote-bem-te-vi-tocando.png',
   './textura-tronco.svg', './gaita-architecture.js', './cloud-config.example.js'
 ];
@@ -37,9 +37,14 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
     try {
-      const response = await fetch(request, { cache: 'no-cache' });
-      if (response && response.ok) await cache.put(request, response.clone());
+      const response = await fetch(request, { cache: 'no-cache', signal: controller.signal });
+      if (response && response.ok) {
+        try { await cache.put(request, response.clone()); }
+        catch (cacheError) { /* Uma falha de quota não deve descartar a resposta da rede. */ }
+      }
       return response;
     } catch (error) {
       const cached = await cache.match(request);
@@ -53,6 +58,8 @@ self.addEventListener('fetch', event => {
         statusText: 'Offline',
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
       });
+    } finally {
+      clearTimeout(timeout);
     }
   })());
 });
