@@ -1175,11 +1175,9 @@ function releaseMic(){
  try{micSrc&&micSrc.disconnect()}catch(e){}
  micStream=null;micSrc=null;micOn=false;resetPitchSmoothing();renderMicLevel({percent:0,status:'silence'});
 }
-function stopMic(){releaseMic();if(running){running=false;$('start').textContent='▶ Começar'}refresh();toast('Microfone desligado')}
 $('micDevice').onchange=async()=>{micDeviceId=$('micDevice').value;if(micOn){releaseMic();const ok=await ensureMic();if(ok)toast('Microfone alterado')}};
-window.addEventListener('pagehide',()=>releaseMic());
 function stopMic(){releaseMic();if(running){running=false;$('start').textContent='▶ Começar'}$('tMic').textContent='🎤 Microfone desligado';refresh();toast('Microfone desligado')}
-window.addEventListener('pagehide',()=>{try{micStream&&micStream.getTracks().forEach(t=>t.stop())}catch(e){}});
+window.addEventListener('pagehide',()=>releaseMic());
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
 function closeSplash(){const sp=$('splash');if(!sp||sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),600)}
 $('splash').onclick=closeSplash;setTimeout(closeSplash,3600);
