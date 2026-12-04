@@ -4,7 +4,7 @@
   function detect(samples, sampleRate, options) {
     options = options || {};
     if (!samples || samples.length < 512 || !Number.isFinite(sampleRate) || sampleRate <= 0) return null;
-    const minHz = Number.isFinite(options.minHz) ? options.minHz : 180;
+    const minHz = Number.isFinite(options.minHz) ? options.minHz : 100;
     const maxHz = Number.isFinite(options.maxHz) ? options.maxHz : 1800;
     const threshold = Number.isFinite(options.threshold) ? options.threshold : 0.18;
     const size = samples.length;
@@ -60,5 +60,10 @@
     const midi = 69 + 12 * Math.log2(frequency / 440);
     return { frequency, midi, confidence, rms };
   }
-  root.GaitaAudio = Object.freeze({ detect, VERSION: 1 });
+  function levelFromRms(value) {
+    const rms = Number.isFinite(value) ? Math.max(0, value) : 0;
+    const status = rms < 0.008 ? 'silence' : rms < 0.02 ? 'low' : rms <= 0.3 ? 'good' : 'high';
+    return { rms, percent: Math.max(0, Math.min(100, Math.round(rms * 250))), status };
+  }
+  root.GaitaAudio = Object.freeze({ detect, levelFromRms, VERSION: 2 });
 })(typeof window !== 'undefined' ? window : globalThis);
