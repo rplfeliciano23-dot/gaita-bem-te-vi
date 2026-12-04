@@ -448,7 +448,14 @@ nav button.act{color:#ffe18a}
  <div class="row" style="margin-bottom:12px"><button id="tunerClose">✕</button><h2 style="margin:0">Afinador</h2></div>
  <div class="card" style="text-align:center"><div id="tNote" style="font-size:64px;font-weight:900">–</div><div id="tHz" class="mut">Toque uma nota na gaita</div>
   <div style="position:relative;height:36px;margin:14px 0;background:var(--bd);border-radius:18px"><div style="position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--ok)"></div><div id="tNeedle" style="position:absolute;top:2px;bottom:2px;width:12px;margin-left:-6px;border-radius:6px;background:var(--draw);left:50%"></div></div>
-  <div id="tCents" style="font-size:20px;font-weight:800">&nbsp;</div><div id="tHole" class="mut"></div><div class="mut" id="tMic" style="margin-top:10px">🎤 Ligue o microfone no botão do topo</div></div>
+  <div id="tCents" style="font-size:20px;font-weight:800">&nbsp;</div><div id="tHole" class="mut"></div><div class="mut" id="tMic" style="margin-top:10px">🎤 Ligue o microfone no botão do topo</div>
+  <div class="mic-tools" style="margin-top:12px;text-align:left">
+   <label for="micDevice" class="mut" style="display:block;margin-bottom:6px">Microfone de entrada</label>
+   <select id="micDevice" style="width:100%;max-width:100%"><option value="">Microfone padrão do aparelho</option></select>
+   <div class="row" style="margin:10px 0 4px;align-items:center"><span class="mut">Nível de entrada</span><b id="micLevelText" class="mut" role="status" aria-live="polite">Aguardando microfone</b></div>
+   <div id="micLevelTrack" style="height:12px;border-radius:9px;background:var(--bd);overflow:hidden"><div id="micLevelBar" style="height:100%;width:0%;background:var(--ok);transition:width .12s"></div></div>
+   <p class="mut" id="micDeviceHelp" style="margin:7px 0 0">A lista de dispositivos aparece após permitir o acesso ao microfone.</p>
+  </div></div>
  <div class="card"><b>Ajustar ao som da minha gaita</b><p class="mut">Escolha o tom da gaita em Ajustes. Depois sopre o furo 4 com firmeza e toque no botão. O app mantém o tom escolhido e aprende o som da sua gaita.</p><button class="go" id="tKey">🎯 Ajustar ao som da minha gaita</button><div class="mut" id="tKeyMsg" style="margin-top:6px"></div></div>
  <div class="card"><b>1. Toque e escolha no mapa</b><p class="mut">Ligue o microfone, toque uma nota firme na sua gaita e selecione no mapa o furo e a direção que você acabou de tocar. O app compara o som captado com a nota que você informou.</p>
   <div id="tSelected" class="ban" style="background:var(--bg);border:1px solid var(--bd);color:var(--tx)">Nenhuma posição selecionada. Escolha uma no mapa abaixo.</div>
@@ -610,8 +617,13 @@ const ACT2=[
  {id:'a_ear1',t:'Ouvido: três notas',desc:'Ouça (🔊) e toque de ouvido',seq:'4b 5b 6b 5b 4b',d:1.5,bpm:60,ear:true},
  {id:'a_ear2',t:'Ouvido: melodia curta',desc:'Os furos ficam escondidos',seq:'4b 5b 6b 6d 6b 5b 4b 4d',d:1.5,bpm:60,ear:true},
  {id:'a_ear3',t:'Ouvido: saltos e aspirados',desc:'Mais difícil: com saltos',seq:'4b 6b 5b 7d 6b 4d 5d 4b',d:1.5,bpm:60,ear:true}
+ ,
+ {id:'d5',t:'Diagnóstico: bends controlados',desc:'Acerte e sustente bends aspirados em diferentes furos',seq:'2d 2d1 2d 3d 3d1 3d2 3d3 3d2 3d1 3d',d:2,bpm:50},
+ {id:'d6',t:'Diagnóstico: técnicas avançadas',desc:'Controle bends soprados e mudanças de registro',seq:'8b 8b1 8b 9b 9b1 9b 10b 10b1 10b2 10b',d:2,bpm:50},
+ {id:'d7',t:'Diagnóstico: percepção auditiva',desc:'Ouça a referência e reproduza a sequência sem tablatura',seq:'4b 5b 6b 6d 6b 5b 4b 4d',d:1.5,bpm:60,ear:true},
+ {id:'d8',t:'Diagnóstico: fraseado e performance',desc:'Execute uma frase musical completa com ritmo e clareza',seq:'4b 5b 6b 6d 6b 5b 4b 4d 5d 6d 6b 5b',d:1.5,bpm:72}
 ];
-const DIAG={id:0,t:'Diagnóstico inicial',ic:'🧪',obj:'Quatro testes práticos curtos mostram onde você está, para você não repetir o que já domina. Faça com o microfone ligado e calcule o ponto de partida no final.',crit:'',th:[],act:['d1','d2','d3','d4'],songs:[],chk:[]};
+const DIAG={id:0,t:'Diagnóstico inicial',ic:'🧪',obj:'Oito testes práticos avaliam progressivamente fundamentos, musicalidade, técnicas, harmonia, recursos avançados, ouvido e performance. O resultado é uma recomendação inicial, não substitui a conclusão das etapas.',crit:'',th:[],act:['d1','d2','d3','d4','d5','d6','d7','d8'],songs:[],chk:[]};
 const ST=[
  {id:1,t:'Fundamentos',ic:'🌱',obj:'Anatomia, pegada, respiração, embocadura, notas individuais, localização dos furos e primeiras melodias.',crit:'Notas limpas, respiração sem tensão e uma melodia simples com ritmo regular.',
   th:['t1','g1','t2','t3','t4','t5','t8','t7'],act:['l1','l2','l3','w1','w2'],songs:['Mary Had a Little Lamb','Hot Cross Buns'],
@@ -718,17 +730,29 @@ $('cont').onclick=()=>{const na=nextAct();if(na){$('pmode').value='play';na.open
 async function ensureMic(){
   if(micOn){if(actx.state==='suspended')try{await actx.resume()}catch(e){}return true}
   try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error('Microfone indisponível'),{name:'NotFoundError'});
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    an=actx.createAnalyser();an.fftSize=4096;buf=new Float32Array(4096);micStream=st;micSrc=actx.createMediaStreamSource(st);micSrc.connect(an);
-    micOn=true;refresh();toast('Microfone ligado 🎤');return true;
-  }catch(e){micHelp(e);return false}
+    const audio={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+    if($('micDevice')&&$('micDevice').value)audio.deviceId={exact:$('micDevice').value};
+    let st;
+    try{st=await navigator.mediaDevices.getUserMedia({audio})}
+    catch(error){
+      if(audio.deviceId&&error.name==='OverconstrainedError'){delete audio.deviceId;st=await navigator.mediaDevices.getUserMedia({audio});toast('O microfone escolhido não está disponível; usando o padrão.')}
+      else throw error;
+    }
+    micStream=st;micDeviceId=st.getAudioTracks()[0]&&st.getAudioTracks()[0].getSettings?st.getAudioTracks()[0].getSettings().deviceId||micDeviceId:micDeviceId;
+    an=actx.createAnalyser();an.fftSize=4096;buf=new Float32Array(4096);micSrc=actx.createMediaStreamSource(st);micSrc.connect(an);
+    micOn=true;await refreshMicDevices();if(micDeviceId)$('micDevice').value=micDeviceId;
+    $('tMic').textContent='🎤 Microfone ativo';renderMicLevel({percent:0,status:'silence'});refresh();toast('Microfone ligado 🎤');return true;
+  }catch(e){$('tMic').textContent='🎤 Microfone indisponível';micHelp(e);return false}
 }
 function micHelp(e){
  const emb=window.self!==window.top,n=(e&&e.name)||'';let b;
  if(!navigator.mediaDevices)b='Este navegador não oferece acesso ao microfone nesta página. Use Chrome, Safari ou Edge atualizados.';
  else if(n==='NotFoundError')b='Nenhum microfone foi encontrado. Conecte um ou verifique o aparelho.';
  else if(n==='NotReadableError')b='Outro app está usando o microfone. Feche-o e tente de novo.';
+ else if(n==='NotAllowedError'||n==='SecurityError')b='A permissão do microfone foi negada. Libere o microfone nas permissões do navegador e tente novamente.';
+ else if(n==='OverconstrainedError')b='O microfone selecionado não está disponível. Escolha outro dispositivo ou use o microfone padrão.';
  else b=(emb?'Esta página está dentro de outro app, que não deixa pedir o microfone. Toque em “Abrir em nova aba” e ative lá.<br><br>':'')+'Se o navegador já negou antes, ele não pergunta de novo e é preciso liberar manualmente:<br>• <b>Chrome/Android</b>: ícone ao lado do endereço › Permissões › Microfone › Permitir.<br>• <b>iPhone</b>: Ajustes › Safari › Microfone › Permitir.<br>• <b>Computador</b>: cadeado ao lado do endereço › Microfone › Permitir.<br><br>Depois toque em “Tentar de novo”.';
  $('mt').textContent='Microfone bloqueado';$('mb').innerHTML=b;$('mTab').style.display=emb?'':'none';$('mh').style.display='flex';
 }
@@ -739,7 +763,9 @@ $('micTop').onclick=()=>micOn?stopMic():ensureMic();
 function detect(){
   if(!an||!actx||!window.GaitaAudio)return null;
   an.getFloatTimeDomainData(buf);
-  const result=window.GaitaAudio.detect(buf,actx.sampleRate,{minHz:180,maxHz:1800,minRms:0.008,minConfidence:0.78});
+  const result=window.GaitaAudio.detect(buf,actx.sampleRate,{minHz:100,maxHz:1800,minRms:0.008,minConfidence:0.78});
+  let energy=0;for(let i=0;i<buf.length;i++)energy+=buf[i]*buf[i];
+  renderMicLevel(window.GaitaAudio.levelFromRms(Math.sqrt(energy/buf.length)));
   return result?Math.round(result.midi):null;
 }
 function beep(m){try{ac();harmNote(440*Math.pow(2,(m-69)/12),actx.currentTime,.4,'b',.7)}catch(e){}}
@@ -846,8 +872,8 @@ function finish(){
 
 function detectF(expectedMidi=null){lastRaw=null;
  an.getFloatTimeDomainData(buf);const sr=actx.sampleRate,W=2048;
- let e=0;for(let i=0;i<W;i++)e+=buf[i]*buf[i];if(Math.sqrt(e/W)<(S.gate||0.003))return null;
- const t0=Math.floor(sr/2500),t1=Math.floor(sr/190),d=new Float32Array(t1+2),c=new Float32Array(t1+2);
+ let e=0;for(let i=0;i<W;i++)e+=buf[i]*buf[i];const rms=Math.sqrt(e/W);if(window.GaitaAudio)renderMicLevel(window.GaitaAudio.levelFromRms(rms));if(rms<(S.gate||0.003))return null;
+ const t0=Math.floor(sr/2500),t1=Math.floor(sr/100),d=new Float32Array(t1+2),c=new Float32Array(t1+2);
  for(let t=1;t<=t1+1;t++){let s=0;for(let j=0;j<W;j++){const x=buf[j]-buf[j+t];s+=x*x}d[t]=s}
  let run=0;c[0]=1;for(let t=1;t<=t1+1;t++){run+=d[t];c[t]=d[t]*t/(run||1)}
  let tau=-1;
@@ -1124,7 +1150,34 @@ let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 $('instBtn').onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$('instCard').style.display='none'};
 window.addEventListener('appinstalled',()=>{$('instCard').style.display='none'});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.self===window.top)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
-var micStream=null,micSrc=null;
+var micStream=null,micSrc=null,micDeviceId='';
+function renderMicLevel(level){
+ const bar=$('micLevelBar'),label=$('micLevelText');if(!bar||!label)return;
+ const data=level||{percent:0,status:'silence'};
+ bar.style.width=data.percent+'%';
+ const states={silence:['Silêncio','var(--bd)'],low:['Sinal baixo','var(--draw)'],good:['Sinal bom','var(--ok)'],high:['Sinal muito alto','var(--bad)']};
+ const item=states[data.status]||states.silence;label.textContent=item[0];bar.style.background=item[1];
+}
+async function refreshMicDevices(){
+ const select=$('micDevice');if(!select||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
+ try{
+  const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
+  const selected=micDeviceId||select.value;select.innerHTML='';
+  const standard=document.createElement('option');standard.value='';standard.textContent='Microfone padrão do aparelho';select.appendChild(standard);
+  devices.forEach((device,index)=>{const option=document.createElement('option');option.value=device.deviceId;option.textContent=device.label||('Microfone '+(index+1));select.appendChild(option)});
+  if(selected&&devices.some(d=>d.deviceId===selected))select.value=selected;
+  micDeviceId=select.value;
+  $('micDeviceHelp').textContent=devices.length?devices.length+' dispositivo(s) de entrada encontrado(s).':'Nenhum microfone de entrada foi listado; será usado o padrão do aparelho.';
+ }catch(e){$('micDeviceHelp').textContent='Não foi possível listar os microfones. O padrão do aparelho continuará disponível.'}
+}
+function releaseMic(){
+ try{micStream&&micStream.getTracks().forEach(t=>t.stop())}catch(e){}
+ try{micSrc&&micSrc.disconnect()}catch(e){}
+ micStream=null;micSrc=null;micOn=false;resetPitchSmoothing();renderMicLevel({percent:0,status:'silence'});
+}
+function stopMic(){releaseMic();if(running){running=false;$('start').textContent='▶ Começar'}refresh();toast('Microfone desligado')}
+$('micDevice').onchange=async()=>{micDeviceId=$('micDevice').value;if(micOn){releaseMic();const ok=await ensureMic();if(ok)toast('Microfone alterado')}};
+window.addEventListener('pagehide',()=>releaseMic());
 function stopMic(){try{micStream&&micStream.getTracks().forEach(t=>t.stop())}catch(e){}try{micSrc&&micSrc.disconnect()}catch(e){}micStream=null;micSrc=null;micOn=false;resetPitchSmoothing();if(running){running=false;$('start').textContent='▶ Começar'}refresh();toast('Microfone desligado')}
 window.addEventListener('pagehide',()=>{try{micStream&&micStream.getTracks().forEach(t=>t.stop())}catch(e){}});
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
@@ -1560,8 +1613,15 @@ function renderStageDetail(){
  if(!diag){const p=stageProg(x),ok=stageDone(x),falta=(p.at-p.a?(p.at-p.a)+' atividade(s) com pelo menos 1 estrela. ':'')+(p.ct-p.c?(p.ct-p.c)+' critério(s) da autoavaliação. ':'')+(x.perf&&perfCount()<x.perf?'Faltam '+(x.perf-perfCount())+' música(s) com 3 estrelas.':'');
   box.insertAdjacentHTML('beforeend',`<div class="ban ${ok?'ok':'bad'}">${ok?'✔ Etapa concluída! Você pode seguir para a próxima.':'Para concluir: '+falta}</div>`)}
  else{const all=x.act.every(id=>(S.best||{})['a:'+id]);const bt=document.createElement('button');bt.className='go big';bt.style.marginTop='12px';bt.textContent='🎯 Calcular meu ponto de partida';bt.disabled=!all;bt.style.opacity=all?1:.5;
-  bt.onclick=()=>{const av=x.act.reduce((a,id)=>a+S.best['a:'+id].acc,0)/x.act.length;S.skip=av>=.9?3:av>=.8?2:1;S.lv=1;save();refresh();toast('Você começa na Etapa '+S.skip+' (média '+Math.round(av*100)+'%)')};box.appendChild(bt);
-  if(!all)box.insertAdjacentHTML('beforeend','<p class="mut" style="text-align:center">Faça os 4 testes para liberar o cálculo.</p>')}
+  bt.onclick=()=>{
+   const scores={};x.act.forEach((id,index)=>{scores['stage'+(index+1)]=[(S.best||{})['a:'+id].acc]});
+   const result=window.GaitaArchitecture.evaluatePlacement(scores);
+   S.learning=S.learning||{};S.learning.placement={status:'completed',completedAt:new Date().toISOString(),recommendedStage:result.recommendedStage,confidence:result.confidence,average:result.average,scores:result.stageResults||{}};
+   S.skip=Math.max(1,Math.min(8,result.recommendedStage));S.lv=1;save();refresh();
+   toast('Ponto de partida: Etapa '+S.skip+' · '+Math.round(result.average*100)+'% de aproveitamento');
+   box.insertAdjacentHTML('beforeend','<div class="ban ok" style="margin-top:10px">Recomendação registrada. Você pode começar pela etapa indicada e voltar às anteriores sempre que quiser.</div>');
+  };box.appendChild(bt);
+  if(!all)box.insertAdjacentHTML('beforeend','<p class="mut" style="text-align:center">Conclua os oito testes para calcular uma recomendação confiável.</p>')}
 }
 $('stageClose').onclick=()=>{if(history.state&&history.state.kind==='overlay'&&history.state.overlay==='stagePlay')history.back();else $('stagePlay').style.display='none'};
 
