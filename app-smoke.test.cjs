@@ -63,8 +63,10 @@ assert.equal(scoreSandbox.hits, 1, 'A mesma nota não pode pontuar duas vezes');
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.name, 'Gaita Bem-te-vi');
 assert.ok(manifest.icons.some(icon => icon.purpose === 'maskable' && icon.src === 'icon-maskable-512.png'));
-assert.match(serviceWorker, /gaita-bem-te-vi-v17/);
+assert.match(serviceWorker, /gaita-bem-te-vi-v18/);
 assert.match(serviceWorker, /AbortController/);
 assert.match(serviceWorker, /icon-maskable-512\.png/);
+assert.match(serviceWorker, /gaita-audio\.js/);
+assert.match(html, /gaita-audio\.js/);
 
 console.log('OK: estrutura, JavaScript, dados persistidos, pontuação, mapa de bends, PWA e fallback offline.');
