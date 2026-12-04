@@ -680,17 +680,15 @@ function bendCands(m,k,c){[['b',BLOW],['d',DRAW]].forEach(([dr,T])=>{const o=BD[
 
 /* telas */
 const TABS=['home','theory','act','songs','settings'];let curTab='home';
-let navBusy=false,tabTrail=['home'];
+let navBusy=false,navQueued=null,tabTrail=['home'];
 function navPush(kind,extra={}){try{history.pushState({gaita:true,kind,...extra},'')}catch(e){}}
 function setTabFromHistory(t){
  if(!TABS.includes(t))t='home';
- const old=TABS.indexOf(curTab),next=TABS.indexOf(t);
- TABS.forEach(x=>{const el=$('s-'+x);el.classList.remove('inR','inL');el.classList.toggle('act',x===t);$('n-'+x).classList.toggle('act',x===t)});
- $('s-'+t).classList.add(next>=old?'inR':'inL');curTab=t;
- $('navInd').style.transform='translateX('+(next*100)+'%)';window.scrollTo(0,0);refresh();
+ show(t,true);
 }
 function show(t,fromPop=false){
- if(!TABS.includes(t)||t===curTab||navBusy)return;
+ if(!TABS.includes(t)||t===curTab)return;
+ if(navBusy){navQueued={tab:t,fromPop};return;}
  const change=()=>{
   const di=TABS.indexOf(t)-TABS.indexOf(curTab);
   TABS.forEach(x=>{const e=$('s-'+x);e.classList.remove('inR','inL');e.classList.toggle('act',x===t);$('n-'+x).classList.toggle('act',x===t)});
@@ -702,7 +700,11 @@ function show(t,fromPop=false){
  if(!flight||window.matchMedia('(prefers-reduced-motion: reduce)').matches){change();return}
  navBusy=true;flight.classList.remove('fly');void flight.offsetWidth;flight.classList.add('fly');
  setTimeout(change,460);
- setTimeout(()=>{flight.classList.remove('fly');navBusy=false},980);
+ setTimeout(()=>{
+  flight.classList.remove('fly');navBusy=false;
+  const queued=navQueued;navQueued=null;
+  if(queued&&queued.tab!==curTab)show(queued.tab,queued.fromPop);
+ },980);
 }
 TABS.forEach(x=>$('n-'+x).onclick=()=>show(x));
 history.replaceState({gaita:true,kind:'root',tab:'home'},'');
