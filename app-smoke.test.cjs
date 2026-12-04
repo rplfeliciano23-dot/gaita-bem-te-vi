@@ -63,7 +63,7 @@ assert.equal(scoreSandbox.hits, 1, 'A mesma nota não pode pontuar duas vezes');
 assert.equal(manifest.display, 'standalone');
 assert.equal(manifest.name, 'Gaita Bem-te-vi');
 assert.ok(manifest.icons.some(icon => icon.purpose === 'maskable' && icon.src === 'icon-maskable-512.png'));
-assert.match(serviceWorker, /CACHE_PREFIX \+ 'v19'/);
+assert.match(serviceWorker, /CACHE_PREFIX \+ 'v20'/);
 assert.match(serviceWorker, /AbortController/);
 assert.match(serviceWorker, /icon-maskable-512\.png/);
 assert.match(serviceWorker, /gaita-audio\.js/);
