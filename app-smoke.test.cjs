@@ -68,5 +68,10 @@ assert.match(serviceWorker, /AbortController/);
 assert.match(serviceWorker, /icon-maskable-512\.png/);
 assert.match(serviceWorker, /gaita-audio\.js/);
 assert.match(html, /gaita-audio\.js/);
+assert.match(html, /id="micDevice"/, 'Afinador deve permitir selecionar a entrada de áudio');
+assert.match(html, /id="micLevelBar"/, 'Afinador deve mostrar nível do microfone');
+assert.match(html, /minHz:100/, 'Detector integrado deve aceitar notas graves');
+assert.match(html, /evaluatePlacement\(scores\)/, 'Diagnóstico deve integrar o nivelamento pedagógico');
+assert.match(html, /'d1','d2','d3','d4','d5','d6','d7','d8'/, 'Diagnóstico deve avaliar oito etapas');
 
 console.log('OK: estrutura, JavaScript, dados persistidos, pontuação, mapa de bends, PWA e fallback offline.');
