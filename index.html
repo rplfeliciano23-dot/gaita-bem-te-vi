@@ -89,6 +89,13 @@ nav button.act{color:var(--blow)}nav button.act .ni{animation:bounce .5s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes inR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes inL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+#navFlight{position:fixed;z-index:9999;left:5vw;bottom:10vh;width:min(24vw,112px);aspect-ratio:917/1152;pointer-events:none;opacity:0;visibility:hidden;transform-origin:center;filter:drop-shadow(0 8px 10px rgba(25,35,20,.24))}
+#navFlight.fly{visibility:visible;opacity:1;animation:mascotScreenFlight .96s cubic-bezier(.42,0,.24,1) both}
+#navFlight::before{content:"";position:absolute;inset:0;background:var(--mimg) center/contain no-repeat;animation:mascotWingBeat .18s ease-in-out infinite alternate}
+@keyframes mascotScreenFlight{0%{transform:translate(0,0) scale(.72) rotate(-8deg)}43%{transform:translate(48vw,-43vh) scale(1.22) rotate(12deg)}56%{transform:translate(48vw,-43vh) scale(1.22) rotate(12deg)}100%{transform:translate(0,0) scale(.72) rotate(-8deg)}}
+@keyframes mascotWingBeat{from{filter:brightness(1);transform:rotate(-2deg)}to{filter:brightness(1.08);transform:rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){#navFlight.fly{animation-duration:.24s}#navFlight::before{animation:none}}
+
 @keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
@@ -354,6 +361,7 @@ nav button.act{color:#ffe18a}
 </head>
 <body>
 <div id="splash"><div class="mas" id="mSplash" data-m="idle" style="width:min(62vw,280px)"></div><div class="st">Gaita Bem-te-vi</div><div class="ss">toque para começar</div></div>
+<div id="navFlight" aria-hidden="true"></div>
 <div id="toast"></div><div id="mChip"></div><div id="fb"><b id="fbT"></b><span id="fbS"></span></div>
 <div class="app">
  <div class="top"><div class="brand"><img src="icon-192.png" alt="" onerror="this.style.display='none'"><b>Bem-te-vi</b></div><span class="pill" id="pStreak"></span><span class="pill" id="pXp"></span><button class="mic" id="micTop" title="Microfone">🎤</button></div>
@@ -681,12 +689,21 @@ function setTabFromHistory(t){
  $('s-'+t).classList.add(next>=old?'inR':'inL');curTab=t;
  $('navInd').style.transform='translateX('+(next*100)+'%)';window.scrollTo(0,0);refresh();
 }
-function show(t,fromPop=false){if(!TABS.includes(t)||t===curTab)return;
- const di=TABS.indexOf(t)-TABS.indexOf(curTab);
- TABS.forEach(x=>{const e=$('s-'+x);e.classList.remove('inR','inL');e.classList.toggle('act',x==t);$('n-'+x).classList.toggle('act',x==t)});
- $('s-'+t).classList.add(di>0?'inR':'inL');sfx('nav');
- curTab=t;if(!fromPop){tabTrail.push(t);navPush('tab',{tab:t})}
- $('navInd').style.transform='translateX('+(TABS.indexOf(t)*100)+'%)';window.scrollTo(0,0);refresh()}
+function show(t,fromPop=false){
+ if(!TABS.includes(t)||t===curTab||navBusy)return;
+ const change=()=>{
+  const di=TABS.indexOf(t)-TABS.indexOf(curTab);
+  TABS.forEach(x=>{const e=$('s-'+x);e.classList.remove('inR','inL');e.classList.toggle('act',x===t);$('n-'+x).classList.toggle('act',x===t)});
+  $('s-'+t).classList.add(di>0?'inR':'inL');sfx('nav');
+  curTab=t;if(!fromPop){tabTrail.push(t);navPush('tab',{tab:t})}
+  $('navInd').style.transform='translateX('+(TABS.indexOf(t)*100)+'%)';window.scrollTo(0,0);refresh();
+ };
+ const flight=$('navFlight');
+ if(!flight||window.matchMedia('(prefers-reduced-motion: reduce)').matches){change();return}
+ navBusy=true;flight.classList.remove('fly');void flight.offsetWidth;flight.classList.add('fly');
+ setTimeout(change,460);
+ setTimeout(()=>{flight.classList.remove('fly');navBusy=false},980);
+}
 TABS.forEach(x=>$('n-'+x).onclick=()=>show(x));
 history.replaceState({gaita:true,kind:'root',tab:'home'},'');
 window.__gaitaHandleBack=function(){
