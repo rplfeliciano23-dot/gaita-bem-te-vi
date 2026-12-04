@@ -90,6 +90,72 @@ jobs:
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           PY
 
+      - name: Configurar navegação do botão voltar e ícone original
+        shell: bash
+        run: |
+          mkdir -p android/app/src/main/java/com/gaitabemtevi/app
+          cat > android/app/src/main/java/com/gaitabemtevi/app/MainActivity.java <<'JAVA'
+          package com.gaitabemtevi.app;
+
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              private void exitApp() {
+                  super.onBackPressed();
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (getBridge() == null || getBridge().getWebView() == null) {
+                      exitApp();
+                      return;
+                  }
+                  getBridge().getWebView().evaluateJavascript(
+                      "(function(){return !!(window.__gaitaHandleBack && window.__gaitaHandleBack());})()",
+                      value -> {
+                          if (!"true".equals(value)) {
+                              exitApp();
+                          }
+                      }
+                  );
+              }
+          }
+          JAVA
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          root = Path("android/app/src/main/res")
+          regular = Path("icon-512.png")
+          maskable = Path("icon-maskable-512.png")
+          if not regular.is_file() or not maskable.is_file():
+              raise SystemExit("Ícones originais não encontrados no repositório")
+          for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
+              folder = root / f"mipmap-{density}"
+              folder.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(regular, folder / "ic_launcher.png")
+              shutil.copy2(regular, folder / "ic_launcher_round.png")
+          drawable = root / "drawable-nodpi"
+          drawable.mkdir(parents=True, exist_ok=True)
+          shutil.copy2(maskable, drawable / "ic_launcher_foreground.png")
+          values = root / "values"
+          values.mkdir(parents=True, exist_ok=True)
+          (values / "ic_launcher_background.xml").write_text(
+              '<resources><color name="ic_launcher_background">#1b2540</color></resources>\n',
+              encoding="utf-8"
+          )
+          adaptive = root / "mipmap-anydpi-v26"
+          adaptive.mkdir(parents=True, exist_ok=True)
+          xml = '''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          </adaptive-icon>
+          '''
+          (adaptive / "ic_launcher.xml").write_text(xml, encoding="utf-8")
+          (adaptive / "ic_launcher_round.xml").write_text(xml, encoding="utf-8")
+          PY
+
       - name: Sincronizar arquivos e plugins
         run: npx cap sync android
 
