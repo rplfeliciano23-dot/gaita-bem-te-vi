@@ -7,12 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/jpeg" sizes="256x256" href="./bem-te-vi-icon.jpg?v=3">
-<link rel="shortcut icon" type="image/jpeg" href="./bem-te-vi-icon.jpg?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4">
+<link rel="shortcut icon" type="image/png" href="./icon-192.png?v=4">
 <meta name="theme-color" content="#1b2540">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="bem-te-vi-icon.jpg">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png?v=4">
 <style>
 :root{--bg:#f7f7f7;--card:#fff;--tx:#3c3c3c;--mut:#777;--bd:#e5e5e5;--blow:#1cb0f6;--draw:#ff9600;--ok:#58cc02;--bad:#ff4b4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131f24;--card:#1f2c33;--tx:#e8eef1;--mut:#8fa3ad;--bd:#37464f}}
@@ -89,12 +89,11 @@ nav button.act{color:var(--blow)}nav button.act .ni{animation:bounce .5s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes inR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes inL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
-#navFlight{position:fixed;z-index:9999;left:5vw;bottom:10vh;width:min(24vw,112px);aspect-ratio:917/1152;pointer-events:none;opacity:0;visibility:hidden;transform-origin:center;filter:drop-shadow(0 8px 10px rgba(25,35,20,.24))}
-#navFlight.fly{visibility:visible;opacity:1;animation:mascotScreenFlight .96s cubic-bezier(.42,0,.24,1) both}
-#navFlight::before{content:"";position:absolute;inset:0;background:var(--mimg) center/contain no-repeat;animation:mascotWingBeat .18s ease-in-out infinite alternate}
-@keyframes mascotScreenFlight{0%{transform:translate(0,0) scale(.72) rotate(-8deg)}43%{transform:translate(48vw,-43vh) scale(1.22) rotate(12deg)}56%{transform:translate(48vw,-43vh) scale(1.22) rotate(12deg)}100%{transform:translate(0,0) scale(.72) rotate(-8deg)}}
-@keyframes mascotWingBeat{from{filter:brightness(1);transform:rotate(-2deg)}to{filter:brightness(1.08);transform:rotate(2deg)}}
-@media(prefers-reduced-motion:reduce){#navFlight.fly{animation-duration:.24s}#navFlight::before{animation:none}}
+#navFlight{position:fixed;z-index:9999;left:5vw;bottom:12vh;width:min(42vw,190px);aspect-ratio:160/107;pointer-events:none;opacity:0;visibility:hidden;transform-origin:50% 50%;filter:drop-shadow(0 8px 10px rgba(25,35,20,.24))}
+#navFlight.fly{visibility:visible;animation:mascotScreenFlight 1.5s cubic-bezier(.38,.02,.22,1) both}
+#navFlight::before{content:"";position:absolute;inset:0;background:url('bem-te-vi-voando.gif') center/contain no-repeat,var(--mimg) center/contain no-repeat}
+@keyframes mascotScreenFlight{0%{opacity:0;transform:translate(0,0) scale(.55) rotate(-8deg)}8%{opacity:1}20%{opacity:1;transform:translate(9vw,-10vh) scale(1.05) rotate(1deg)}43%{opacity:1;transform:translate(38vw,-36vh) scale(2.35) rotate(7deg)}52%{opacity:1;transform:translate(38vw,-36vh) scale(2.35) rotate(7deg)}76%{opacity:1;transform:translate(20vw,-18vh) scale(1.45) rotate(-2deg)}100%{opacity:0;transform:translate(0,0) scale(.48) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){#navFlight.fly{animation-duration:.24s}}
 
 @keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
@@ -680,17 +679,15 @@ function bendCands(m,k,c){[['b',BLOW],['d',DRAW]].forEach(([dr,T])=>{const o=BD[
 
 /* telas */
 const TABS=['home','theory','act','songs','settings'];let curTab='home';
-let navBusy=false,tabTrail=['home'];
+let navBusy=false,navQueued=null,tabTrail=['home'];
 function navPush(kind,extra={}){try{history.pushState({gaita:true,kind,...extra},'')}catch(e){}}
 function setTabFromHistory(t){
  if(!TABS.includes(t))t='home';
- const old=TABS.indexOf(curTab),next=TABS.indexOf(t);
- TABS.forEach(x=>{const el=$('s-'+x);el.classList.remove('inR','inL');el.classList.toggle('act',x===t);$('n-'+x).classList.toggle('act',x===t)});
- $('s-'+t).classList.add(next>=old?'inR':'inL');curTab=t;
- $('navInd').style.transform='translateX('+(next*100)+'%)';window.scrollTo(0,0);refresh();
+ show(t,true);
 }
 function show(t,fromPop=false){
- if(!TABS.includes(t)||t===curTab||navBusy)return;
+ if(!TABS.includes(t)||t===curTab)return;
+ if(navBusy){navQueued={tab:t,fromPop};return;}
  const change=()=>{
   const di=TABS.indexOf(t)-TABS.indexOf(curTab);
   TABS.forEach(x=>{const e=$('s-'+x);e.classList.remove('inR','inL');e.classList.toggle('act',x===t);$('n-'+x).classList.toggle('act',x===t)});
@@ -701,8 +698,12 @@ function show(t,fromPop=false){
  const flight=$('navFlight');
  if(!flight||window.matchMedia('(prefers-reduced-motion: reduce)').matches){change();return}
  navBusy=true;flight.classList.remove('fly');void flight.offsetWidth;flight.classList.add('fly');
- setTimeout(change,460);
- setTimeout(()=>{flight.classList.remove('fly');navBusy=false},980);
+ setTimeout(change,620);
+ setTimeout(()=>{
+  flight.classList.remove('fly');navBusy=false;
+  const queued=navQueued;navQueued=null;
+  if(queued&&queued.tab!==curTab)show(queued.tab,queued.fromPop);
+ },1500);
 }
 TABS.forEach(x=>$('n-'+x).onclick=()=>show(x));
 history.replaceState({gaita:true,kind:'root',tab:'home'},'');
