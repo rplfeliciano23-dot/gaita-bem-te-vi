@@ -1,0 +1,16 @@
+{
+  "name": "gaita-bem-te-vi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicativo Gaita Bem-te-vi para Android",
+  "scripts": {
+    "android:sync": "cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  }
+}
