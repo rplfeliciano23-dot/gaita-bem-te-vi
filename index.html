@@ -809,8 +809,8 @@ function openLesson(i){
   notes=P(l.seq).map((x,k)=>({m:midiOf(x.h,x.dir,x.bd),t:k*LD,d:LD,h:x.h,dir:x.dir,bd:x.bd,s:'p',hit:false}));
   begin(l.t,60,'wait');
 }
-function openWork(i){const l=WORK[i];ctx={type:'work',i};notes=P(l.seq).map((x,k)=>({m:midiOf(x.h,x.dir,x.bd),t:k*l.d,d:l.d,h:x.h,dir:x.dir,bd:x.bd,s:'p',hit:false}));begin(l.t,l.bpm,'wait')}
-function openAct(a){ctx={type:'act',id:a.id,ear:!!a.ear,a};notes=P(a.seq).map((x,k)=>({m:midiOf(x.h,x.dir,x.bd),t:k*a.d,d:a.d,h:x.h,dir:x.dir,bd:x.bd,s:'p',hit:false}));begin(a.t,a.bpm,a.mode||'wait')}
+function openWork(i){const l=WORK[i],plan=window.GaitaTeacher?window.GaitaTeacher.getAdaptiveSettings(S,l.id,l.bpm,l.d):{difficulty:3,bpm:l.bpm,duration:l.d};ctx={type:'work',i,adaptation:plan};notes=P(l.seq).map((x,k)=>({m:midiOf(x.h,x.dir,x.bd),t:k*plan.duration,d:plan.duration,h:x.h,dir:x.dir,bd:x.bd,s:'p',hit:false}));begin(l.t+' · desafio '+plan.difficulty+'/5',plan.bpm,'wait')}
+function openAct(a){const plan=window.GaitaTeacher?window.GaitaTeacher.getAdaptiveSettings(S,a.id,a.bpm,a.d):{difficulty:3,bpm:a.bpm,duration:a.d};ctx={type:'act',id:a.id,ear:!!a.ear,a,adaptation:plan};notes=P(a.seq).map((x,k)=>({m:midiOf(x.h,x.dir,x.bd),t:k*plan.duration,d:plan.duration,h:x.h,dir:x.dir,bd:x.bd,s:'p',hit:false}));begin(a.t+' · desafio '+plan.difficulty+'/5',plan.bpm,a.mode||'wait')}
 function reopen(){if(ctx.type=='lesson')openLesson(ctx.i);else if(ctx.type=='work')openWork(ctx.i);else if(ctx.type=='act')openAct(ctx.a);else openSong(ctx.s)}
 function openSong(s){
   S.recent=S.recent||[];S.recent=[s.t,...S.recent.filter(t=>t!==s.t)].slice(0,20);save();
@@ -885,6 +885,10 @@ function finish(){
     const activityId=ctx.type==='lesson'?LES[ctx.i].id:ctx.type==='work'?WORK[ctx.i].id:ctx.type==='act'?ctx.id:ctx.s.t;
     try{S=window.GaitaArchitecture.recordAttempt(S,{activityType:ctx.type,activityId,title,accuracy:acc,stars:st,hits,errors:errs,mode,practice:isPractice()})}catch(e){console.warn('Não foi possível registrar a tentativa de aprendizagem',e)}
     scheduleReview(activityId,title,acc);
+  }
+  if(window.GaitaTeacher&&typeof window.GaitaTeacher.recordPerformance==='function'){
+    const adaptiveId=ctx.type==='lesson'?LES[ctx.i].id:ctx.type==='work'?WORK[ctx.i].id:ctx.type==='act'?ctx.id:ctx.s.t;
+    try{window.GaitaTeacher.recordPerformance(S,{activityType:ctx.type,activityId:adaptiveId,title:ctx.type==='lesson'?LES[ctx.i].t:ctx.type==='work'?WORK[ctx.i].t:ctx.type==='act'?ctx.a.t:ctx.s.t,accuracy:acc,stars:st,at:new Date().toISOString()})}catch(e){console.warn('Não foi possível atualizar o domínio da habilidade',e)}
   }
   const bk=ctx.type=='lesson'?'l:'+LES[ctx.i].id:ctx.type=='work'?'w:'+WORK[ctx.i].id:ctx.type=='act'?'a:'+ctx.id:'s:'+ctx.s.t;S.best=S.best||{};const pb=S.best[bk];let rec=false;
   if(!pb||acc>pb.acc){S.best[bk]={acc,st:Math.max(st,pb?pb.st:0)};rec=!!pb}else if(st>pb.st)pb.st=st;
@@ -1678,11 +1682,14 @@ function renderAdaptiveTeacher(container){
  const title=recommendation.kind==='lesson'?(TH.find(x=>x.id===recommendation.id)||{}).t||'Aula teórica':recommendation.kind==='activity'?(getAct(recommendation.id)||{}).t||'Exercício':recommendation.title;
  const score=recommendation.accuracyPercent===null?'Ainda sem tentativa registrada':('Último resultado considerado: '+recommendation.accuracyPercent+'%');
  const why=recommendation.reason;
- card.innerHTML='<b>🐦 Professor inteligente · Próxima atividade</b><h3 style="margin:8px 0 4px;font-size:21px"></h3><p style="margin:4px 0"></p><p class="mut" style="margin:4px 0"></p><p class="mut" style="margin:4px 0"></p><button type="button" class="go big" style="margin-top:10px">Começar atividade recomendada</button>';
+ const adaptive=recommendation.kind==='activity'&&window.GaitaTeacher.getAdaptiveSettings(S,recommendation.id,70,1);
+ card.innerHTML='<b>🐦 Professor inteligente · Próxima atividade</b><h3 style="margin:8px 0 4px;font-size:21px"></h3><p style="margin:4px 0"></p><p class="mut" style="margin:4px 0"></p><p class="mut" style="margin:4px 0"></p><p class="mut" style="margin:4px 0"></p><button type="button" class="go big" style="margin-top:10px">Começar atividade recomendada</button>';
  card.querySelector('h3').textContent=title;
  card.querySelectorAll('p')[0].textContent='Nível '+recommendation.levelNumber+' · '+recommendation.areaLabel;
  card.querySelectorAll('p')[1].textContent=why;
  card.querySelectorAll('p')[2].textContent=score;
+ const skillLevel=window.GaitaTeacher.getSkillProgress(S,recommendation.levelId);
+ card.querySelectorAll('p')[3].textContent='Evolução desta habilidade: '+(skillLevel.attemptCount?skillLevel.percent+'% · '+skillLevel.attemptCount+' tentativas':'ainda coletando resultados')+(adaptive?' · próximo desafio '+adaptive.difficulty+'/5':'');
  card.querySelector('button').onclick=()=>{
   if(recommendation.kind==='lesson'){
    const index=TH.findIndex(x=>x.id===recommendation.id);
