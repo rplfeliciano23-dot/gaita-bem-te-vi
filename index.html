@@ -434,7 +434,7 @@ nav button.act{color:#ffe18a}
     <span class="chip b">4</span><span class="chip d">-4</span><span class="chip b">5</span><span class="chip d">-5</span><span class="chip b">6</span><span class="chip d">-6</span><span class="chip b">5</span><span class="chip b">4</span>
    </div>
    <div class="srow"><label for="jamTempo">Velocidade</label><span><input id="jamTempo" type="range" min="60" max="120" value="80"><b id="jamTempoValue">80 BPM</b></span></div>
-   <div class="srow"><label for="jamCount">Contagem antes de começar</label><select id="jamCount"><option value="4">1 compasso</option><option value="2">2 tempos</option><option value="0">Sem contagem</option></select></div>
+   <div id="jamCountdown" aria-live="assertive" style="display:none;text-align:center;font-size:clamp(34px,9vw,54px);font-weight:900;letter-spacing:2px;padding:14px;color:var(--text)">3</div><p class="mut" style="margin:4px 0">A música começa sempre depois da contagem: 3, 2, 1, COMEÇA!</p>
    <div class="row" style="margin:12px 0 0"><button class="go big" id="jamStart" style="flex:1">▶ Começar acompanhamento</button><button id="jamReset">↺ Reiniciar</button></div>
    <p class="mut" style="margin:10px 0 0">Progressão: Dó · Fá · Sol · Dó. Primeiro acompanhe a tablatura; depois toque junto com a base.</p>
   </div>
@@ -1883,18 +1883,30 @@ function jamStop(reset=false){
 function jamStart(){
  if(jamPlaying){jamStop();return}
  try{jamAudio=ac()}catch(e){$('jamStatus').textContent='Áudio indisponível neste aparelho';return}
- const bpm=Number($('jamTempo').value)||80,beatSec=60/bpm,count=Number($('jamCount').value)||0;
+ const bpm=Number($('jamTempo').value)||80,beatSec=60/bpm;
  jamStop(true);jamPlaying=true;$('jamStart').textContent='■ Parar acompanhamento';
- jamStartAt=jamAudio.currentTime+count*beatSec;
- jamNext=-count;jamBeat=0;
- if(count){$('jamStatus').textContent='Contagem: '+count;jamRender(0,true)}
+ const countEl=$('jamCountdown');
+ countEl.style.display='block';countEl.textContent='3';
+ $('jamStatus').textContent='Prepare sua gaita…';$('jamBar').textContent='Contagem regressiva';
+ jamStartAt=jamAudio.currentTime+3.05;
+ jamNext=0;jamBeat=0;
+ // Sinais sonoros e visuais em 3, 2, 1; a base entra exatamente após a contagem.
+ [0,1,2].forEach(i=>jamTone(880, jamAudio.currentTime+i, .12, .045, 'square'));
  jamTimer=setInterval(()=>{
   if(!jamPlaying)return;
   const now=jamAudio.currentTime;
+  const remaining=jamStartAt-now;
+  if(remaining>0){
+   countEl.style.display='block';
+   countEl.textContent=String(Math.max(1,Math.ceil(remaining)));
+  }else if(countEl.style.display!=='none'){
+   countEl.textContent='COMEÇA!';
+   setTimeout(()=>{if(countEl&&jamPlaying)countEl.style.display='none'},550);
+   $('jamStatus').textContent='Acompanhamento iniciado!';
+  }
   while(jamNext<16&&jamStartAt+jamNext*beatSec<=now+.12){
    const when=jamStartAt+jamNext*beatSec;
-   if(jamNext>=0){jamBacking(jamNext,when);jamRender(jamNext);jamBeat=jamNext}
-   else jamTone(880,when,.07,.035,'square');
+   jamBacking(jamNext,when);jamRender(jamNext);jamBeat=jamNext;
    jamNext++;
   }
   if(jamNext>=16&&now>jamStartAt+16*beatSec){jamStop();$('jamStatus').textContent='Muito bem! Quer repetir?';$('jamBar').textContent='Concluído';[...$('jamTab').children].forEach(x=>x.classList.remove('cur'))}
