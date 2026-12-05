@@ -145,8 +145,18 @@ nav button{font-size:11px}
 #chart .tMap small{display:block;font-size:10px;opacity:.8}
 
 details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
-#stagePlay,#diaryPlay,#routinePlay{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:6;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 24px;animation:slideUp .35s ease}
-#stagePlay .in,#diaryPlay .in,#routinePlay .in{max-width:640px;margin:auto}
+#stagePlay,#diaryPlay,#routinePlay,#levelPlay{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:6;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 24px;animation:slideUp .35s ease}
+#stagePlay .in,#diaryPlay .in,#routinePlay .in,#levelPlay .in{max-width:640px;margin:auto}
+.curriculumCard{display:block;width:100%;text-align:left;padding:14px;margin:0 0 10px;border-radius:20px;border:2px solid var(--bd);border-bottom-width:5px;background:var(--card);color:var(--tx)}
+.curriculumCard:disabled{opacity:.72}
+.curriculumHead{display:flex;align-items:center;gap:12px}
+.curriculumNumber{width:42px;height:42px;flex:none;border-radius:14px;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--dsp);font-size:22px;font-weight:900}
+.curriculumTitle{font-family:var(--dsp);font-weight:900;font-size:19px;line-height:1.1;flex:1}
+.curriculumState{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.curriculumDesc{display:block;margin:9px 0 8px;font-size:13px;line-height:1.45;color:var(--mut)}
+.curriculumProgress{height:9px;border-radius:8px;background:var(--bd);overflow:hidden}
+.curriculumProgress i{display:block;height:100%;background:var(--ok);border-radius:8px}
+.curriculumMeta{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:var(--mut);font-weight:700}
 #play,#thPlay{z-index:8}
 /* ===== visual novo: creme, azul-marinho, botões 3D ===== */
 :root{--bg:#f8eed9;--card:#fbf6ec;--tx:#1b2540;--mut:#5b6580;--bd:#e2d5bd;--blow:#268cc8;--blowd:#0f5f93;--draw:#e5713a;--drawd:#a8421c;--ok:#2fa85a;--okd:#1f7a40;--bad:#d63e3e;--badd:#9d2323;--gold:#f0ae34;--gold2:#c07a1c;--ink:#1b2540;--dsp:'Baloo 2','Fredoka','Trebuchet MS',system-ui,sans-serif}
@@ -369,7 +379,8 @@ nav button.act{color:#ffe18a}
   <div class="card" id="wkCard"><b>🏆 Desafio da semana</b><div id="wkT" style="font-size:18px;font-weight:800;margin:4px 0"></div><div class="mut" id="wkD"></div><button class="go big" id="wkGo" style="margin-top:8px">Jogar desafio</button></div>
  </section>
 
- <section class="scr" id="s-act"><h2 style="margin:4px 0 4px">Formação</h2><p class="mut" style="margin:0 0 12px">Do zero ao avançado, em 8 etapas. Você avança quando demonstra o domínio, não só por completar tarefas.</p><div id="stages"></div>
+ <section class="scr" id="s-act"><h2 style="margin:4px 0 4px">Formação</h2><p class="mut" style="margin:0 0 12px">Sua trilha agora está organizada em 10 níveis, preservando as 8 etapas originais e todo o progresso já registrado.</p><div id="curriculumLevels"></div>
+  <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800">Consultar as 8 etapas originais</summary><p class="mut">Esta estrutura antiga permanece disponível para compatibilidade com o histórico e com os critérios já conquistados.</p><div id="stages"></div></details>
   <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800">Treinos avulsos</summary><div id="works" style="margin-top:10px"></div></details></section>
 
  <section class="scr" id="s-theory"><h2 style="margin:4px 0 12px">Teoria</h2><div class="card mut">Aprenda o básico antes de tocar: como segurar, a boca, a respiração e muito mais. Responda as perguntas para ganhar XP.</div><div id="theoryList"></div></section>
@@ -471,6 +482,7 @@ nav button.act{color:#ffe18a}
  <div class="card"><b>Como calibrar corretamente</b><ol class="mut" style="padding-left:20px;line-height:1.55"><li>Permita o acesso ao microfone.</li><li>Toque uma nota limpa e estável, sem soprar com força excessiva.</li><li>Toque no furo e na direção correspondentes no mapa.</li><li>Com a nota ainda sendo detectada, pressione “Calibrar nota selecionada”.</li><li>Repita para outras notas que o afinador esteja lendo incorretamente.</li></ol><p class="mut">A calibração individual corrige pequenos desvios de cada nota. Se todas as notas estiverem deslocadas, use também “Ajustar ao som da minha gaita”.</p></div>
 </div></div>
 <div id="stagePlay"><div class="in"><div class="row" style="margin-bottom:12px"><button id="stageClose">✕</button><h2 id="stageT" style="margin:0"></h2></div><div id="stageBody"></div></div></div>
+<div id="levelPlay"><div class="in"><div class="row" style="margin-bottom:12px"><button id="levelClose">✕</button><h2 id="levelTitle" style="margin:0"></h2></div><div id="levelBody"></div></div></div>
 <div id="diaryPlay"><div class="in"><div class="row" style="margin-bottom:12px"><button id="diaryClose">✕</button><h2 style="margin:0">Meu progresso</h2></div><div id="diaryBody"></div></div></div>
 <div id="routinePlay"><div class="in"><div class="row" style="margin-bottom:12px"><button id="routineClose">✕</button><h2 style="margin:0">Rotina de hoje</h2></div><div id="routineBody"></div></div></div>
 <div id="thPlay"><div class="in">
@@ -534,8 +546,10 @@ function normalizeState(value){
  state.tol=Number.isFinite(Number(state.tol))?Math.max(25,Math.min(70,Number(state.tol))):50;
  state.gate=Number.isFinite(Number(state.gate))?Math.max(.001,Math.min(.02,Number(state.gate))):.003;
  state.bgIntensity=Number.isFinite(Number(state.bgIntensity))?Math.max(0,Math.min(100,Number(state.bgIntensity))):70;
- if(window.GaitaArchitecture&&typeof window.GaitaArchitecture.migrateState==='function')return window.GaitaArchitecture.migrateState(state);
- return state;
+ let migrated=state;
+ if(window.GaitaArchitecture&&typeof window.GaitaArchitecture.migrateState==='function')migrated=window.GaitaArchitecture.migrateState(migrated);
+ if(window.GaitaCurriculum&&typeof window.GaitaCurriculum.migrateState==='function')migrated=window.GaitaCurriculum.migrateState(migrated);
+ return migrated;
 }
 try{S=normalizeState(JSON.parse(localStorage.getItem('gaita')||'{}'))}catch(e){S=normalizeState(S)}
 const save=()=>{try{S._meta=S._meta||{};S._meta.updatedAt=new Date().toISOString();localStorage.setItem('gaita',JSON.stringify(S))}catch(e){}};
@@ -625,12 +639,13 @@ const ACT2=[
  {id:'d5',t:'Diagnóstico: bends controlados',desc:'Acerte e sustente bends aspirados em diferentes furos',seq:'2d 2d1 2d 3d 3d1 3d2 3d3 3d2 3d1 3d',d:2,bpm:50},
  {id:'d6',t:'Diagnóstico: técnicas avançadas',desc:'Controle bends soprados e mudanças de registro',seq:'8b 8b1 8b 9b 9b1 9b 10b 10b1 10b2 10b',d:2,bpm:50},
  {id:'d7',t:'Diagnóstico: percepção auditiva',desc:'Ouça a referência e reproduza a sequência sem tablatura',seq:'4b 5b 6b 6d 6b 5b 4b 4d',d:1.5,bpm:60,ear:true},
- {id:'d8',t:'Diagnóstico: fraseado e performance',desc:'Execute uma frase musical completa com ritmo e clareza',seq:'4b 5b 6b 6d 6b 5b 4b 4d 5d 6d 6b 5b',d:1.5,bpm:72}
+ {id:'d8',t:'Diagnóstico: fraseado e performance',desc:'Execute uma frase musical completa com ritmo e clareza',seq:'4b 5b 6b 6d 6b 5b 4b 4d 5d 6d 6b 5b',d:1.5,bpm:72},
+ {id:'d9',t:'Diagnóstico: harmonia e posições',desc:'Em uma gaita em Dó, execute uma frase blues em Sol usando a 2ª posição',seq:'2d 3d1 4b 4d1 4d 5d 4d 4d1 4b 3d1 2d',d:1.5,bpm:60}
 ];
-const DIAG={id:0,t:'Diagnóstico inicial',ic:'🧪',obj:'Oito testes práticos avaliam progressivamente fundamentos, musicalidade, técnicas, harmonia, recursos avançados, ouvido e performance. O resultado é uma recomendação inicial, não substitui a conclusão das etapas.',crit:'',th:[],act:['d1','d2','d3','d4','d5','d6','d7','d8'],songs:[],chk:[]};
+const DIAG={id:0,t:'Diagnóstico inicial',ic:'🧪',obj:'Oito testes avaliam os fundamentos e as técnicas atuais; uma prova complementar verifica harmonia, posições e aplicação prática da 2ª posição. O resultado recomenda um ponto de partida, sem apagar seu histórico.',crit:'',th:['g4','g5','g6','g17'],act:['d1','d2','d3','d4','d5','d6','d7','d8'],extraAct:['d9'],songs:[],chk:[]};
 const ST=[
  {id:1,t:'Fundamentos',ic:'🌱',obj:'Anatomia, pegada, respiração, embocadura, notas individuais, localização dos furos e primeiras melodias.',crit:'Notas limpas, respiração sem tensão e uma melodia simples com ritmo regular.',
-  th:['t1','g1','t2','t3','t4','t5','t8','t7'],act:['l1','l2','l3','w1','w2'],songs:['Mary Had a Little Lamb','Hot Cross Buns'],
+  th:['t1','g1','t2','t3','t4','t5','t8','t7'],act:['l1','l2','l3','w1','w2'],extraAct:['l4','l5'],songs:['Mary Had a Little Lamb','Hot Cross Buns'],
   chk:['Faço notas limpas nos furos 4, 5 e 6','Respiro sem tensão na garganta e nos ombros','Seguro a gaita corretamente, sem apertar demais','Toco uma melodia simples com ritmo regular']},
  {id:2,t:'Controle e musicalidade',ic:'🎚️',obj:'Precisão entre sopro e aspiração, saltos entre furos, escala maior, ritmo e metrônomo, articulação, dinâmica e memorização.',crit:'Escala maior de memória, tempo estável a 60 BPM e articulação clara.',
   th:['t18','t9','g9','t20'],act:['a_alt','w3','w4','l6','a_esc','a_art'],songs:['Twinkle Twinkle Little Star','Row Row Row Your Boat','Frère Jacques','Ode à Alegria'],
@@ -691,13 +706,13 @@ function show(t,fromPop=false){
 TABS.forEach(x=>$('n-'+x).onclick=()=>show(x));
 history.replaceState({gaita:true,kind:'root',tab:'home'},'');
 window.__gaitaHandleBack=function(){
- const overlays=['mh','res','play','thPlay','tunerPlay','stagePlay','diaryPlay','routinePlay'];
+ const overlays=['mh','res','play','thPlay','tunerPlay','stagePlay','levelPlay','diaryPlay','routinePlay'];
  const active=overlays.find(id=>{const el=$(id);return el&&getComputedStyle(el).display!=='none'});
  if(active){
   if(history.state&&history.state.gaita&&history.state.kind==='overlay'){history.back();return true}
   if(active==='res'||active==='mh')$(active).style.display='none';
   else if(active==='play'){stopDemo();running=false;$('start').textContent='▶ Começar';$(active).style.display='none';refresh()}
-  else{$(active).style.display='none';if(active==='thPlay'||active==='stagePlay'||active==='diaryPlay'||active==='routinePlay')refresh()}
+  else{$(active).style.display='none';if(active==='thPlay'||active==='stagePlay'||active==='levelPlay'||active==='diaryPlay'||active==='routinePlay')refresh()}
   return true;
  }
  if(history.state&&history.state.gaita&&history.state.kind==='tab'){history.back();return true}
@@ -705,12 +720,12 @@ window.__gaitaHandleBack=function(){
  return false;
 };
 window.addEventListener('popstate',e=>{
- const overlays=['mh','res','play','thPlay','tunerPlay','stagePlay','diaryPlay','routinePlay'];
+ const overlays=['mh','res','play','thPlay','tunerPlay','stagePlay','levelPlay','diaryPlay','routinePlay'];
  const active=overlays.find(id=>{const el=$(id);return el&&getComputedStyle(el).display!=='none'});
  if(active){
   if(active==='res'||active==='mh')$(active).style.display='none';
   else if(active==='play'){stopDemo();running=false;$('start').textContent='▶ Começar';$(active).style.display='none';refresh()}
-  else{$(active).style.display='none';if(active==='thPlay'||active==='stagePlay'||active==='diaryPlay'||active==='routinePlay')refresh()}
+  else{$(active).style.display='none';if(active==='thPlay'||active==='stagePlay'||active==='levelPlay'||active==='diaryPlay'||active==='routinePlay')refresh()}
   return;
  }
  if(e.state&&e.state.gaita&&e.state.kind==='tab'&&e.state.tab){setTabFromHistory(e.state.tab);return}
@@ -1158,7 +1173,7 @@ function refreshHome(){
  const g=+(S.goal||10),m=(S.todaySecs||0)/60;$('goal').value=g;$('goalb').style.width=Math.min(100,m/g*100)+'%';
  $('goalt').textContent=m>=g?'Meta cumprida hoje! 🎉':Math.floor(m)+' de '+g+' minutos hoje';
  const k=wkSong();$('wkT').textContent=k.s.t;$('wkD').textContent=S.wkDone===k.w?'Desafio concluído! ✔ +100 XP':'Tire 3 estrelas (90%) no modo valendo estrelas e ganhe +100 XP';
- $('lvCard').style.display=S.lv?'none':'block';renderWorks();renderTheory();renderStages();homeExtra();refreshStageOverlay()}
+ $('lvCard').style.display=S.lv?'none':'block';renderWorks();renderTheory();renderCurriculumLevels();renderStages();homeExtra();refreshStageOverlay();refreshCurriculumLevelOverlay()}
 $('goal').onchange=()=>{S.goal=+$('goal').value;save();refreshHome()};
 $('wkGo').onclick=()=>{$('pmode').value='play';openSong(wkSong().s)};
 document.querySelectorAll('.lvb').forEach(b=>b.onclick=()=>{S.lv=1;S.unl=+b.dataset.lv;S.skip=({0:1,3:2,5:3})[b.dataset.lv];save();refresh()});
@@ -1613,6 +1628,143 @@ function renderStages(){const box=$('stages');if(!box)return;box.innerHTML='';co
    nw.appendChild(bt);nw.insertAdjacentHTML('beforeend',`<small>${a.t}${st?'<br>'+dots(st):''}</small>`);path.appendChild(nw)});
   if(path.children.length)w.appendChild(path);box.appendChild(w)};
  unit(DIAG,true);ST.forEach(x=>unit(x,false))}
+
+let currentCurriculumLevelId = null;
+
+function renderCurriculumLevels(){
+ const box=$('curriculumLevels');if(!box||!window.GaitaCurriculum)return;
+ box.innerHTML='';
+ window.GaitaCurriculum.TRACK.forEach(level=>{
+  const legacy=ST[level.legacyStageId-1],unlocked=!!legacy&&stageOpen(legacy);
+  const progress=window.GaitaCurriculum.getLevelProgress(S,level.id);
+  const done=!!(progress&&progress.isComplete);
+  const button=document.createElement('button');
+  button.type='button';button.className='curriculumCard';
+  const state=!unlocked?'BLOQUEADO':done?'CONCLUÍDO':'DISPONÍVEL';
+  const hint=!unlocked?'Conclua a etapa anterior para liberar este conteúdo':done?'Conteúdo deste nível concluído':'Etapa de origem: '+level.legacyStageId+' · '+legacy.t;
+  button.innerHTML=`<span class="curriculumHead"><span class="curriculumNumber">${level.number}</span><span class="curriculumTitle">${escapeHTML(level.title)}</span><span class="curriculumState">${state}</span></span><span class="curriculumDesc">${escapeHTML(level.objective)}</span><span class="curriculumProgress"><i style="width:${progress?progress.percent:0}%"></i></span><span class="curriculumMeta"><span>${hint}</span><span>${progress?progress.completed+'/'+progress.total:'0/0'}</span></span>`;
+  button.onclick=()=>showCurriculumLevel(level.id);
+  box.appendChild(button);
+ });
+}
+
+function showCurriculumLevel(levelId){
+ const level=window.GaitaCurriculum&&window.GaitaCurriculum.getLevel(levelId);
+ if(!level)return;
+ currentCurriculumLevelId=level.id;
+ navPush('overlay',{overlay:'levelPlay'});
+ $('levelPlay').style.display='block';
+ renderCurriculumLevel();
+ $('levelPlay').scrollTop=0;
+}
+
+function refreshCurriculumLevelOverlay(){
+ const overlay=$('levelPlay');
+ if(overlay&&overlay.style.display==='block'){
+  const y=overlay.scrollTop;renderCurriculumLevel();overlay.scrollTop=y;
+ }
+}
+
+function renderCurriculumLevel(){
+ const level=window.GaitaCurriculum&&window.GaitaCurriculum.getLevel(currentCurriculumLevelId);
+ const box=$('levelBody');if(!level||!box)return;
+ const source=ST[level.legacyStageId-1],unlocked=!!source&&stageOpen(source);
+ const progress=window.GaitaCurriculum.getLevelProgress(S,level.id);
+ const sourceName=source?source.t:'Etapa original';
+ $('levelTitle').textContent='Nível '+level.number+' · '+level.title;
+ box.innerHTML='';
+ const intro=document.createElement('div');intro.className='card';
+ intro.innerHTML=`<p style="margin:0;line-height:1.5">${escapeHTML(level.objective)}</p><p class="mut" style="margin:8px 0 0">Este nível reaproveita conteúdos da etapa original ${level.legacyStageId} — ${escapeHTML(sourceName)}. O progresso é calculado a partir dos registros antigos, sem reescrever suas notas ou recompensas.</p><div class="xp"><i style="width:${progress?progress.percent:0}%"></i></div><span class="mut">${progress?progress.completed:0} de ${progress?progress.total:0} conteúdos concluídos</span></div>`;
+ box.appendChild(intro);
+ if(!unlocked){
+  const locked=document.createElement('div');locked.className='ban bad';
+  locked.textContent='Este nível continua bloqueado pelas regras da trilha original. Seu conteúdo pode ser consultado, mas as atividades só abrem quando a etapa de origem for liberada.';
+  box.appendChild(locked);
+ }
+ const section=title=>{const holder=document.createElement('div');holder.innerHTML='<div class="sg">'+title+'</div>';box.appendChild(holder);return holder};
+ const add=(holder,item,action)=>{
+  const button=mkItem(item.icon,item.color,item.title,item.subtitle,action);
+  button.disabled=!unlocked;
+  holder.appendChild(button);
+ };
+ if(level.lessonIds&&level.lessonIds.length){
+  const holder=section('📖 Aulas relacionadas');
+  level.lessonIds.forEach(id=>{
+   const index=TH.findIndex(item=>item.id===id);if(index<0)return;
+   const lesson=TH[index],stars=(S.th||{})[id]||0;
+   add(holder,{icon:lesson.ic,color:'var(--blow)',title:lesson.t,subtitle:stars?dots(stars):'Aula ainda não concluída'},()=>openTheory(index,true));
+  });
+ }
+ if(level.activityIds&&level.activityIds.length){
+  const holder=section('🎯 Exercícios e atividades');
+  level.activityIds.forEach(id=>{
+   const activity=getAct(id);if(!activity)return;
+   const stars=starsForCurriculumActivity(id);
+   add(holder,{icon:stars?'★':'▶',color:'var(--ok)',title:activity.t,subtitle:(activity.desc?activity.desc+' · ':'')+(stars?dots(stars):'Pratique para registrar seu resultado')},()=>{$('pmode').value='play';activity.open()});
+  });
+ }
+ if(level.songTitles&&level.songTitles.length){
+  const holder=section('🎵 Repertório sugerido');
+  level.songTitles.forEach(title=>{
+   const song=findSong(title);
+   if(!song){add(holder,{icon:'♪',color:'var(--blow)',title,subtitle:'Conteúdo listado no currículo; arquivo ainda não está na biblioteca'},()=>toast('Esta música ainda não está disponível na biblioteca'));return}
+   const result=(S.best||{})['s:'+title];
+   const stars=result?result.st||0:0;
+   add(holder,{icon:'♪',color:'var(--blow)',title,subtitle:stars?dots(stars)+' · '+Math.round((result.acc||0)*100)+'%':'Ainda não praticada'},()=>{$('pmode').value='play';openSong(song)});
+  });
+ }
+ const footer=document.createElement('p');footer.className='mut';footer.style.margin='14px 2px 4px';
+ footer.textContent=unlocked?'Você pode estudar estes conteúdos em qualquer ordem dentro do nível. A conclusão oficial continua respeitando os critérios da etapa original.':'Os conteúdos serão liberados quando a etapa de origem for desbloqueada.';
+ box.appendChild(footer);
+}
+
+function starsForCurriculumActivity(id){
+ const best=S.best||{},done=S.done||{};
+ const candidates=['l:','w:','a:'].map(prefix=>best[prefix+id]&&Number(best[prefix+id].st)||0);
+ return Math.max(Number(done[id])||0,...candidates);
+}
+
+function renderHarmonyDiagnosticQuiz(container,force=false){
+ const diagnostic=window.GaitaCurriculum&&window.GaitaCurriculum.HARMONY_DIAGNOSTIC;
+ if(!diagnostic||!container)return;
+ const prior=S.learning&&S.learning.diagnostics&&S.learning.diagnostics.harmonyPositions&&S.learning.diagnostics.harmonyPositions.latest;
+ if(prior&&!force){
+  container.innerHTML=`<div class="card"><b>🧠 Conhecimento de harmonia e posições</b><p class="mut">${prior.correct} de ${prior.total} respostas corretas · ${Math.round(prior.score*100)}%</p><button class="big" id="harmonyQuizRetry">Refazer questionário</button></div>`;
+  $('harmonyQuizRetry').onclick=()=>renderHarmonyDiagnosticQuiz(container,true);
+  return;
+ }
+ let answers={};
+ container.innerHTML=`<div class="card"><b>🧠 Conhecimento de harmonia e posições</b><p class="mut">Responda às três perguntas. Esta parte avalia teoria; a atividade d9 avalia a execução de uma frase na 2ª posição.</p><div id="harmonyQuestions"></div><button class="go big" id="harmonyQuizSubmit" disabled>Registrar respostas</button></div>`;
+ const questionsBox=$('harmonyQuestions'),submit=$('harmonyQuizSubmit');
+ diagnostic.questions.forEach((question,index)=>{
+  const card=document.createElement('div');card.style.cssText='padding:12px 0;border-top:1px solid var(--bd)';
+  const prompt=document.createElement('p');prompt.style.cssText='font-weight:800;margin:0 0 8px';prompt.textContent=(index+1)+'. '+question.prompt;card.appendChild(prompt);
+  question.options.forEach((option,optionIndex)=>{
+   const button=document.createElement('button');button.type='button';button.className='opt';button.style.cssText='display:block;width:100%;margin:6px 0;text-align:left';button.textContent=option;
+   button.onclick=()=>{
+    answers[index]=optionIndex;
+    card.querySelectorAll('button.opt').forEach((candidate,i)=>candidate.classList.toggle('go',i===optionIndex));
+    submit.disabled=Object.keys(answers).length!==diagnostic.questions.length;
+   };
+   card.appendChild(button);
+  });
+  questionsBox.appendChild(card);
+ });
+ submit.onclick=()=>{
+  const correct=diagnostic.questions.reduce((count,question,index)=>count+(answers[index]===question.answer?1:0),0);
+  const record={correct,total:diagnostic.questions.length,score:correct/diagnostic.questions.length,answers:Object.assign({},answers),completedAt:new Date().toISOString()};
+  S.learning=S.learning||{};
+  S.learning.diagnostics=S.learning.diagnostics||{};
+  const previous=S.learning.diagnostics.harmonyPositions||{};
+  const attempts=Array.isArray(previous.attempts)?previous.attempts.slice():[];
+  attempts.push(record);if(attempts.length>30)attempts.shift();
+  S.learning.diagnostics.harmonyPositions={attempts,latest:record};
+  save();
+  renderHarmonyDiagnosticQuiz(container,false);
+  toast('Questionário registrado: '+correct+'/'+diagnostic.questions.length);
+ };
+}
+
 function showStage(id){stageId=id;navPush('overlay',{overlay:'stagePlay'});$('stagePlay').style.display='block';renderStageDetail();$('stagePlay').scrollTop=0}
 function refreshStageOverlay(){const o=$('stagePlay');if(o.style.display=='block'){const y=o.scrollTop;renderStageDetail();o.scrollTop=y}}
 function renderStageDetail(){
@@ -1621,24 +1773,47 @@ function renderStageDetail(){
  box.insertAdjacentHTML('beforeend',`<div class="card"><p style="line-height:1.5;margin:0">${x.obj}</p>${x.crit?`<p class="mut" style="margin:8px 0 0"><b>Para avançar:</b> ${x.crit}</p>`:''}</div>`);
  if(x.th.length){const w=sec('📖 Teoria');x.th.forEach(id=>{const i=TH.findIndex(t=>t.id==id);if(i<0)return;const t=TH[i],st=(S.th||{})[id]||0;w.appendChild(mkItem(t.ic,'var(--blow)',t.t,st?dots(st):'Novo',()=>openTheory(i,true)))})}
  if(x.act.length){const w=sec('🎯 Atividades práticas');x.act.forEach(id=>{const a=getAct(id);if(!a)return;const st=stars(id);w.appendChild(mkItem(st?'★':'▶','var(--ok)',a.t,(a.desc?a.desc+' · ':'')+(st?dots(st):'Faça pelo menos 60%'),()=>{$('pmode').value='play';a.open()}))})}
+ if(x.extraAct&&x.extraAct.length){const w=sec(diag?'🎼 Avaliação prática complementar':'➕ Treinos complementares');x.extraAct.forEach(id=>{const a=getAct(id);if(!a)return;const st=stars(id);const item=mkItem(st?'★':'▶','var(--draw)',a.t,(a.desc?a.desc+' · ':'')+(st?dots(st):'Conteúdo complementar'),()=>{$('pmode').value='play';a.open()});w.appendChild(item)})}
+ if(diag){const quiz=document.createElement('div');quiz.id='harmonyDiagnosticQuiz';box.appendChild(quiz);renderHarmonyDiagnosticQuiz(quiz)}
  if(x.songs.length){const w=sec('🎵 Repertório');x.songs.forEach(t=>{const so=findSong(t);if(!so)return;const bs=(S.best||{})['s:'+t];w.appendChild(mkItem('♪','var(--blow)',t,bs?dots(bs.st)+' '+Math.round(bs.acc*100)+'%':'Novo',()=>{$('pmode').value='play';openSong(so)}))})}
  if(x.perf)box.insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:12px"><b>Repertório de performance</b><div class="xp"><i style="width:${Math.min(100,perfCount()/x.perf*100)}%"></i></div><span class="mut">${Math.min(perfCount(),x.perf)} de ${x.perf} músicas com 3 estrelas</span></div>`);
  if(x.chk.length){const w=sec('✅ Autoavaliação: marque só o que você realmente faz');x.chk.forEach((c,i)=>{const r=document.createElement('label');r.className='srow';r.style.cssText='background:var(--card);padding:12px;border:2px solid var(--bd);border-radius:12px;margin-bottom:8px;cursor:pointer';r.innerHTML=`<span>${c}</span><input type="checkbox" ${chkGet(x.id,i)?'checked':''}>`;
   r.querySelector('input').onchange=e=>{S.chk=S.chk||{};S.chk[x.id]=S.chk[x.id]||{};S.chk[x.id][i]=e.target.checked;save();sfx('click');renderStages();homeExtra();refreshStageOverlay()};w.appendChild(r)})}
  if(!diag){const p=stageProg(x),ok=stageDone(x),falta=(p.at-p.a?(p.at-p.a)+' atividade(s) com pelo menos 1 estrela. ':'')+(p.ct-p.c?(p.ct-p.c)+' critério(s) da autoavaliação. ':'')+(x.perf&&perfCount()<x.perf?'Faltam '+(x.perf-perfCount())+' música(s) com 3 estrelas.':'');
   box.insertAdjacentHTML('beforeend',`<div class="ban ${ok?'ok':'bad'}">${ok?'✔ Etapa concluída! Você pode seguir para a próxima.':'Para concluir: '+falta}</div>`)}
- else{const all=x.act.every(id=>(S.best||{})['a:'+id]);const bt=document.createElement('button');bt.className='go big';bt.style.marginTop='12px';bt.textContent='🎯 Calcular meu ponto de partida';bt.disabled=!all;bt.style.opacity=all?1:.5;
+ else{
+  const practiceComplete=x.act.every(id=>(S.best||{})['a:'+id])&&(x.extraAct||[]).every(id=>(S.best||{})['a:'+id]);
+  const harmonyQuiz=S.learning&&S.learning.diagnostics&&S.learning.diagnostics.harmonyPositions&&S.learning.diagnostics.harmonyPositions.latest;
+  const all=practiceComplete&&!!harmonyQuiz;
+  const bt=document.createElement('button');bt.className='go big';bt.style.marginTop='12px';bt.textContent='🎯 Calcular meu ponto de partida';bt.disabled=!all;bt.style.opacity=all?1:.5;
   bt.onclick=()=>{
    const scores={};x.act.forEach((id,index)=>{scores['stage'+(index+1)]=[(S.best||{})['a:'+id].acc]});
    const result=window.GaitaArchitecture.evaluatePlacement(scores);
-   S.learning=S.learning||{};S.learning.placement={status:'completed',completedAt:new Date().toISOString(),recommendedStage:result.recommendedStage,confidence:result.confidence,average:result.average,scores:result.stageResults||{}};
-   S.skip=Math.max(1,Math.min(8,result.recommendedStage));S.lv=1;save();refresh();
-   toast('Ponto de partida: Etapa '+S.skip+' · '+Math.round(result.average*100)+'% de aproveitamento');
-   box.insertAdjacentHTML('beforeend','<div class="ban ok" style="margin-top:10px">Recomendação registrada. Você pode começar pela etapa indicada e voltar às anteriores sempre que quiser.</div>');
+   const practiceRecord=(S.best||{})['a:d9'];
+   const practiceScore=Math.max(0,Math.min(1,Number(practiceRecord&&practiceRecord.acc)||0));
+   const theoryScore=Math.max(0,Math.min(1,Number(harmonyQuiz.score)||0));
+   const harmonyScore=practiceScore*window.GaitaCurriculum.HARMONY_DIAGNOSTIC.practiceWeight+theoryScore*window.GaitaCurriculum.HARMONY_DIAGNOSTIC.theoryWeight;
+   const recommendedStage=harmonyScore<0.65?Math.min(result.recommendedStage,4):result.recommendedStage;
+   const previousPlacement=isRecord(S.learning.placement)?S.learning.placement:{};
+   S.learning.placement=Object.assign({},previousPlacement,{
+    status:'completed',completedAt:new Date().toISOString(),
+    recommendedStage,legacyRecommendedStage:result.recommendedStage,
+    confidence:result.confidence,average:result.average,scores:result.stageResults||{},
+    harmonyPositions:{score:harmonyScore,practiceAccuracy:practiceScore,quizAccuracy:theoryScore,practiceStars:Number(practiceRecord&&practiceRecord.st)||0,quizCorrect:harmonyQuiz.correct,quizTotal:harmonyQuiz.total,completedAt:new Date().toISOString()}
+   });
+   const previousUnlocked=Math.max(1,Math.min(8,Number(S.skip)||1));
+   const preservedUnlocked=Math.max(previousUnlocked,recommendedStage);
+   S.skip=preservedUnlocked;S.lv=1;save();refresh();
+   toast('Ponto de partida: etapa '+recommendedStage+' · harmonia '+Math.round(harmonyScore*100)+'%'+(preservedUnlocked>recommendedStage?' · etapas anteriores já liberadas foram preservadas':''));
+   const resultMessage=document.createElement('div');resultMessage.className='ban ok';resultMessage.style.marginTop='10px';
+   resultMessage.textContent='Avaliação registrada. Harmonia e posições: '+Math.round(harmonyScore*100)+'%. O acesso que você já tinha às etapas anteriores foi mantido; esta recomendação não bloqueia conteúdos já liberados.';
+   box.appendChild(resultMessage);
   };box.appendChild(bt);
-  if(!all)box.insertAdjacentHTML('beforeend','<p class="mut" style="text-align:center">Conclua os oito testes para calcular uma recomendação confiável.</p>')}
+  if(!all)box.insertAdjacentHTML('beforeend','<p class="mut" style="text-align:center">Conclua os oito testes originais, a frase prática de 2ª posição e o questionário de harmonia para calcular uma recomendação completa.</p>')
+}
 }
 $('stageClose').onclick=()=>{if(history.state&&history.state.kind==='overlay'&&history.state.overlay==='stagePlay')history.back();else $('stagePlay').style.display='none'};
+$('levelClose').onclick=()=>{if(history.state&&history.state.kind==='overlay'&&history.state.overlay==='levelPlay')history.back();else $('levelPlay').style.display='none'};
 
 /* ===== Meu progresso (boletim e diário) ===== */
 const SKL=[['Notas individuais','Som limpo e consistente'],['Respiração','Controle sem tensão'],['Ritmo','Execução estável com metrônomo'],['Memorização','Executar sem consultar'],['Bending','Atingir e sustentar a nota-alvo'],['Vibrato','Oscilação controlada'],['Improvisação','Criar frases coerentes'],['Repertório','Executar músicas completas']];
