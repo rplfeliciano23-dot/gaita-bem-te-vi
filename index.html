@@ -91,7 +91,7 @@ nav button.act{color:var(--blow)}nav button.act .ni{animation:bounce .5s}
 @keyframes inL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 #navFlight{position:fixed;z-index:9999;left:5vw;bottom:12vh;width:min(42vw,190px);aspect-ratio:160/107;pointer-events:none;opacity:0;visibility:hidden;transform-origin:50% 50%;filter:drop-shadow(0 8px 10px rgba(25,35,20,.24))}
 #navFlight.fly{visibility:visible;animation:mascotScreenFlight 1.5s cubic-bezier(.38,.02,.22,1) both}
-#navFlight::before{content:"";position:absolute;inset:0;background:url('bem-te-vi-voando.gif') center/contain no-repeat,var(--mimg) center/contain no-repeat}
+#navFlight::before{content:"";position:absolute;inset:0;background:var(--nav-flight-gif,url('bem-te-vi-voando.gif')) center/contain no-repeat,var(--mimg) center/contain no-repeat}
 @keyframes mascotScreenFlight{0%{opacity:0;transform:translate(0,0) scale(.55) rotate(-8deg)}8%{opacity:1}20%{opacity:1;transform:translate(9vw,-10vh) scale(1.05) rotate(1deg)}43%{opacity:1;transform:translate(38vw,-36vh) scale(2.35) rotate(7deg)}52%{opacity:1;transform:translate(38vw,-36vh) scale(2.35) rotate(7deg)}76%{opacity:1;transform:translate(20vw,-18vh) scale(1.45) rotate(-2deg)}100%{opacity:0;transform:translate(0,0) scale(.48) rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){#navFlight.fly{animation-duration:.24s}}
 
@@ -1860,6 +1860,31 @@ $('bgReset').onclick=()=>{S.bgIntensity=70;applyBackgroundIntensity(70);save();t
 /* início */
 (function(){const h=document.getElementById('harp');h.className='hp';let a='',c='',z='';for(let i=1;i<=10;i++){a+=`<div class="c b" id="b${i}"></div>`;c+=`<div class="hn" id="hn${i}">${i}</div>`;z+=`<div class="c d" id="d${i}"></div>`}
  h.innerHTML=`<div class="hrow">${a}</div><div class="hbody"><i class="hlab">BEM-TE-VI</i><i class="hkey" id="hkey">C</i><div class="hcomb">${c}</div></div><div class="hrow">${z}</div>`})();
+
+/* Carrega a animação original do Bem-te-vi em sua resolução integral (144x96). */
+(async function loadOriginalNavFlightGif(){
+  try{
+    const sourceParts=["00","01","02","03","03b","04","05"];
+    const encodedParts=await Promise.all(sourceParts.map(async part=>{
+      const response=await fetch("./assets/nav-flight/source-"+part+".b64",{cache:"no-cache"});
+      if(!response.ok)throw new Error("Não foi possível carregar a parte "+part+" da animação");
+      return (await response.text()).replace(/\\s/g,"");
+    }));
+    const base64=encodedParts.join("");
+    if(base64.length!==46728||!base64.startsWith("R0lGODlhkABg"))throw new Error("A sequência da animação está incompleta");
+    const binary=atob(base64);
+    const width=binary.charCodeAt(6)|(binary.charCodeAt(7)<<8);
+    const height=binary.charCodeAt(8)|(binary.charCodeAt(9)<<8);
+    if(binary.length!==35045||binary.slice(0,6)!=="GIF89a"||width!==144||height!==96)throw new Error("O GIF original não passou na validação");
+    const bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    const objectUrl=URL.createObjectURL(new Blob([bytes],{type:"image/gif"}));
+    const mascot=document.getElementById("navFlight");
+    if(mascot)mascot.style.setProperty("--nav-flight-gif",'url("'+objectUrl+'")');
+  }catch(error){
+    console.warn("A animação original do Bem-te-vi não pôde ser carregada; usando a imagem reserva.",error);
+  }
+})();
 refresh();requestAnimationFrame(loop);
 </script>
 </body>
