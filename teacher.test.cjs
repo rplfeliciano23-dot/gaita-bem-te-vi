@@ -59,7 +59,7 @@ assert.match(html,/getAdaptiveSettings\(S,a\.id/);
 assert.match(html,/recordPerformance\(S/);
 
 assert.match(html,/id="skillEvolutionDashboard"/,'A Formação deve conter o painel de evolução');
-assert.match(html,/function renderSkillEvolutionDashboard\\(\\)/,'O painel deve gerar os gráficos de habilidade');
+assert.match(html,/function renderSkillEvolutionDashboard\(\)/,'O painel deve gerar os gráficos de habilidade');
 assert.match(html,/Próxima do domínio/,'O painel deve identificar habilidades próximas do domínio');
-assert.match(html,/renderSkillEvolutionDashboard\\(\\)/,'A evolução deve ser atualizada pela interface');
+assert.match(html,/renderSkillEvolutionDashboard\(\)/,'A evolução deve ser atualizada pela interface');
 assert.match(sw,/v31/,'O cache offline deve incluir a nova versão do painel');console.log('OK: evolução de habilidades, domínio consistente e ajuste progressivo de dificuldade.');
