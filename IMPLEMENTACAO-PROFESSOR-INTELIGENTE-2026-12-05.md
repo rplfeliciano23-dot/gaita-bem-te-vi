@@ -55,4 +55,4 @@ A qualidade das recomendações depende dos resultados que o app já consegue me
 - A indicação “próxima do domínio” aparece a partir de três tentativas e média recente de pelo menos 75%; é apenas um aviso de proximidade. O domínio confirmado continua exigindo cinco tentativas, média recente de 85% e os três resultados mais recentes em pelo menos 80%.
 - O painel é atualizado ao recarregar a interface após uma atividade concluída e não cria uma segunda fonte de progresso.
 - O service worker foi atualizado para v31 para distribuir a nova interface também no uso offline.
-- Os gráficos usam apenas resultados já registrados. Dias sem prática não são preenchidos artificialmente e níveis sem tentativas exibem uma orientação para começar.
+- Os gráficos reaproveitam tanto o histórico de competências quanto as tentativas antigas já registradas em `learning.attempts`, evitando perder a evolução anterior à implantação do painel. Registros duplicados são deduplicados por atividade e data. Dias sem prática não são preenchidos artificialmente e níveis sem tentativas exibem uma orientação para começar.
