@@ -496,6 +496,7 @@ nav button.act{color:#ffe18a}
 <script src="./gaita-audio.js"></script>
 <script src="./gaita-architecture.js"></script>
 <script src="./gaita-curriculum.js"></script>
+<script src="./gaita-teacher.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const escapeHTML=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
@@ -1665,6 +1666,39 @@ function refreshCurriculumLevelOverlay(){
  }
 }
 
+function renderAdaptiveTeacher(container){
+ if(!container||!window.GaitaTeacher||typeof window.GaitaTeacher.recommendNext!=='function')return;
+ const recommendation=window.GaitaTeacher.recommendNext(S,{maxLegacyStage:S.skip||1,now:Date.now()});
+ const card=document.createElement('div');card.className='card';
+ card.style.cssText='border:2px solid var(--gold2);margin:12px 0;background:var(--card)';
+ if(!recommendation){
+  card.innerHTML='<b>🐦 Professor inteligente</b><p class="mut">Ainda não há conteúdo disponível para recomendar nesta etapa.</p>';
+  container.appendChild(card);return;
+ }
+ const title=recommendation.kind==='lesson'?(TH.find(x=>x.id===recommendation.id)||{}).t||'Aula teórica':recommendation.kind==='activity'?(getAct(recommendation.id)||{}).t||'Exercício':recommendation.title;
+ const score=recommendation.accuracyPercent===null?'Ainda sem tentativa registrada':('Último resultado considerado: '+recommendation.accuracyPercent+'%');
+ const why=recommendation.reason;
+ card.innerHTML='<b>🐦 Professor inteligente · Próxima atividade</b><h3 style="margin:8px 0 4px;font-size:21px"></h3><p style="margin:4px 0"></p><p class="mut" style="margin:4px 0"></p><p class="mut" style="margin:4px 0"></p><button type="button" class="go big" style="margin-top:10px">Começar atividade recomendada</button>';
+ card.querySelector('h3').textContent=title;
+ card.querySelectorAll('p')[0].textContent='Nível '+recommendation.levelNumber+' · '+recommendation.areaLabel;
+ card.querySelectorAll('p')[1].textContent=why;
+ card.querySelectorAll('p')[2].textContent=score;
+ card.querySelector('button').onclick=()=>{
+  if(recommendation.kind==='lesson'){
+   const index=TH.findIndex(x=>x.id===recommendation.id);
+   if(index>=0){openTheory(index,true);return}
+  }else if(recommendation.kind==='activity'){
+   const activity=getAct(recommendation.id);
+   if(activity){$('pmode').value='play';activity.open();return}
+  }else if(recommendation.kind==='song'){
+   const song=findSong(recommendation.id);
+   if(song){$('pmode').value='play';openSong(song);return}
+  }
+  toast('Este conteúdo não está disponível para abertura neste momento.');
+ };
+ container.appendChild(card);
+}
+
 function renderCurriculumLevel(){
  const level=window.GaitaCurriculum&&window.GaitaCurriculum.getLevel(currentCurriculumLevelId);
  const box=$('levelBody');if(!level||!box)return;
@@ -1676,6 +1710,7 @@ function renderCurriculumLevel(){
  const intro=document.createElement('div');intro.className='card';
  intro.innerHTML=`<p style="margin:0;line-height:1.5">${escapeHTML(level.objective)}</p><p class="mut" style="margin:8px 0 0">Este nível reaproveita conteúdos da etapa original ${level.legacyStageId} — ${escapeHTML(sourceName)}. O progresso é calculado a partir dos registros antigos, sem reescrever suas notas ou recompensas.</p><div class="xp"><i style="width:${progress?progress.percent:0}%"></i></div><span class="mut">${progress?progress.completed:0} de ${progress?progress.total:0} conteúdos concluídos</span></div>`;
  box.appendChild(intro);
+ renderAdaptiveTeacher(box);
  if(!unlocked){
   const locked=document.createElement('div');locked.className='ban bad';
   locked.textContent='Este nível continua bloqueado pelas regras da trilha original. Seu conteúdo pode ser consultado, mas as atividades só abrem quando a etapa de origem for liberada.';
