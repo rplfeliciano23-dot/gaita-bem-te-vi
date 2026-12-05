@@ -192,12 +192,15 @@
     const best = isRecord(source.best) ? source.best : {};
     const done = isRecord(source.done) ? source.done : {};
     const theory = isRecord(source.th) ? source.th : {};
-    const keyPrefix = kind === 'song' ? 's:' : kind === 'lesson' ? 'l:' : 'a:';
-    const record = best[keyPrefix + id];
+    const prefixes = kind === 'song' ? ['s:'] : kind === 'lesson' ? ['l:'] : ['l:', 'w:', 'a:'];
+    const bestStars = prefixes.reduce((highest, prefix) => {
+      const record = best[prefix + id];
+      const value = record && Number.isFinite(Number(record.st)) ? Number(record.st) : 0;
+      return Math.max(highest, value);
+    }, 0);
     const legacyDone = Number(done[id]) || 0;
     const theoryDone = kind === 'lesson' ? Number(theory[id]) || 0 : 0;
-    const bestStars = record && Number.isFinite(Number(record.st)) ? Number(record.st) : 0;
-    return Math.max(0, Math.min(3, legacyDone, 3), theoryDone, bestStars);
+    return Math.max(0, Math.min(3, legacyDone, theoryDone, bestStars, 3));
   }
 
   // O progresso dos novos níveis é calculado em leitura a partir dos IDs antigos.
