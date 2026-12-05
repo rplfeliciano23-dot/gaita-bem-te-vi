@@ -172,6 +172,9 @@ jobs:
           app.set('{'+android_uri+'}roundIcon', '@mipmap/ic_launcher_round')
           tree.write(manifest, encoding='utf-8', xml_declaration=True)
           PY
+      - name: Copiar ícones e arquivos web atualizados
+        run: npx cap copy android
+
       - name: Compilar APK de instalação
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
