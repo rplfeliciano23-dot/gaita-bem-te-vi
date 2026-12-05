@@ -5,7 +5,7 @@
   "description": "Aplicativo Gaita Bem-te-vi para Android",
   "scripts": {
     "android:sync": "cap sync android",
-    "test": "node calibration-save.test.cjs && node calibration-sync.test.cjs && node app-smoke.test.cjs && node architecture.test.cjs && node audio-engine.test.cjs"
+    "test": "node calibration-save.test.cjs && node calibration-sync.test.cjs && node app-smoke.test.cjs && node architecture.test.cjs && node curriculum.test.cjs && node audio-engine.test.cjs && node teacher.test.cjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3"

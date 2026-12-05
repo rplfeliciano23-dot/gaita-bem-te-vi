@@ -1,11 +1,11 @@
 // Gaita Game | Bem-te-vi interativo v16
 // Cache isolado para não apagar nem devolver arquivos de outros aplicativos no mesmo domínio.
 const CACHE_PREFIX = 'gaita-bem-te-vi-';
-const CACHE = CACHE_PREFIX + 'v27';
+const CACHE = CACHE_PREFIX + 'v29';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './fundo-natureza.webp', './mascote-bem-te-vi.png', './mascote-bem-te-vi-tocando.png',
-  './textura-tronco.svg', './gaita-architecture.js', './gaita-audio.js', './cloud-config.example.js'
+  './textura-tronco.svg', './gaita-architecture.js', './gaita-curriculum.js', './gaita-teacher.js', './gaita-audio.js', './cloud-config.example.js'
 ];
 const APP_ASSETS = new Set(FILES.map(file => new URL(file, self.location.href).href));
 
