@@ -1877,6 +1877,7 @@ function jamRender(step,countdown=false){
 function jamStop(reset=false){
  if(jamTimer){clearInterval(jamTimer);jamTimer=null}
  jamPlaying=false;
+ if($('jamCountdown'))$('jamCountdown').style.display='none';
  if($('jamStart'))$('jamStart').textContent='▶ Começar acompanhamento';
  if(reset){jamBeat=0;[...$('jamTab').children].forEach(x=>x.classList.remove('cur'));$('jamStatus').textContent='Pronto para tocar';$('jamBar').textContent='Compasso 1 de 4'}
 }
