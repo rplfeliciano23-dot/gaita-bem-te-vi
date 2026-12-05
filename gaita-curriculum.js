@@ -198,9 +198,10 @@
       const value = record && Number.isFinite(Number(record.st)) ? Number(record.st) : 0;
       return Math.max(highest, value);
     }, 0);
-    const legacyDone = Number(done[id]) || 0;
-    const theoryDone = kind === 'lesson' ? Number(theory[id]) || 0 : 0;
-    return Math.max(0, Math.min(3, legacyDone, theoryDone, bestStars, 3));
+    const clampStars = value => Math.max(0, Math.min(3, Number(value) || 0));
+    const legacyDone = clampStars(done[id]);
+    const theoryDone = kind === 'lesson' ? clampStars(theory[id]) : 0;
+    return Math.max(legacyDone, theoryDone, clampStars(bestStars));
   }
 
   // O progresso dos novos níveis é calculado em leitura a partir dos IDs antigos.
