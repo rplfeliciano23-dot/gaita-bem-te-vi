@@ -46,3 +46,13 @@ A qualidade das recomendações depende dos resultados que o app já consegue me
 - A tela de recomendação mostra o progresso da habilidade e o nível do próximo desafio. O histórico é gravado junto ao estado local existente, sem conta, nuvem ou serviço externo.
 - Os testes verificam regressão para exercício mais fácil, aumento gradual após consistência, critério de domínio e início facilitado para habilidade fraca.
 - A adaptação de andamento e espaçamento está conectada às atividades práticas e aos treinos. Não altera a dificuldade do catálogo original, XP, estrelas ou regras de desbloqueio.
+
+## Painel de evolução por habilidade
+
+- A seção Formação agora apresenta um painel com um gráfico individual para cada um dos dez níveis de habilidades.
+- Cada gráfico agrupa os resultados por dia e mostra a evolução da precisão ao longo das datas registradas; os dados vêm do histórico local de tentativas já usado pelo professor.
+- Cada cartão mostra média dos cinco resultados mais recentes, quantidade de tentativas e situação: sem dados, em desenvolvimento, precisa de reforço, próxima do domínio ou habilidade dominada.
+- A indicação “próxima do domínio” aparece a partir de três tentativas e média recente de pelo menos 75%; é apenas um aviso de proximidade. O domínio confirmado continua exigindo cinco tentativas, média recente de 85% e os três resultados mais recentes em pelo menos 80%.
+- O painel é atualizado ao recarregar a interface após uma atividade concluída e não cria uma segunda fonte de progresso.
+- O service worker foi atualizado para v31 para distribuir a nova interface também no uso offline.
+- Os gráficos usam apenas resultados já registrados. Dias sem prática não são preenchidos artificialmente e níveis sem tentativas exibem uma orientação para começar.
