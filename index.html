@@ -89,12 +89,6 @@ nav button.act{color:var(--blow)}nav button.act .ni{animation:bounce .5s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes inR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes inL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
-#navFlight{position:fixed;z-index:9999;left:5vw;bottom:12vh;width:min(42vw,190px);aspect-ratio:160/107;pointer-events:none;opacity:0;visibility:hidden;transform-origin:50% 50%;filter:drop-shadow(0 8px 10px rgba(25,35,20,.24))}
-#navFlight.fly{visibility:visible;animation:mascotScreenFlight 1.5s cubic-bezier(.38,.02,.22,1) both}
-#navFlight::before{content:"";position:absolute;inset:0;background:url('bem-te-vi-voando.gif') center/contain no-repeat,var(--mimg) center/contain no-repeat}
-@keyframes mascotScreenFlight{0%{opacity:0;transform:translate(0,0) scale(.55) rotate(-8deg)}8%{opacity:1}20%{opacity:1;transform:translate(9vw,-10vh) scale(1.05) rotate(1deg)}43%{opacity:1;transform:translate(38vw,-36vh) scale(2.35) rotate(7deg)}52%{opacity:1;transform:translate(38vw,-36vh) scale(2.35) rotate(7deg)}76%{opacity:1;transform:translate(20vw,-18vh) scale(1.45) rotate(-2deg)}100%{opacity:0;transform:translate(0,0) scale(.48) rotate(-8deg)}}
-@media(prefers-reduced-motion:reduce){#navFlight.fly{animation-duration:.24s}}
-
 @keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
@@ -360,7 +354,7 @@ nav button.act{color:#ffe18a}
 </head>
 <body>
 <div id="splash"><div class="mas" id="mSplash" data-m="idle" style="width:min(62vw,280px)"></div><div class="st">Gaita Bem-te-vi</div><div class="ss">toque para começar</div></div>
-<div id="navFlight" aria-hidden="true"></div>
+
 <div id="toast"></div><div id="mChip"></div><div id="fb"><b id="fbT"></b><span id="fbS"></span></div>
 <div class="app">
  <div class="top"><div class="brand"><img src="icon-192.png" alt="" onerror="this.style.display='none'"><b>Bem-te-vi</b></div><span class="pill" id="pStreak"></span><span class="pill" id="pXp"></span><button class="mic" id="micTop" title="Microfone">🎤</button></div>
@@ -679,7 +673,7 @@ function bendCands(m,k,c){[['b',BLOW],['d',DRAW]].forEach(([dr,T])=>{const o=BD[
 
 /* telas */
 const TABS=['home','theory','act','songs','settings'];let curTab='home';
-let navBusy=false,navQueued=null,tabTrail=['home'];
+let tabTrail=['home'];
 function navPush(kind,extra={}){try{history.pushState({gaita:true,kind,...extra},'')}catch(e){}}
 function setTabFromHistory(t){
  if(!TABS.includes(t))t='home';
@@ -687,23 +681,11 @@ function setTabFromHistory(t){
 }
 function show(t,fromPop=false){
  if(!TABS.includes(t)||t===curTab)return;
- if(navBusy){navQueued={tab:t,fromPop};return;}
- const change=()=>{
-  const di=TABS.indexOf(t)-TABS.indexOf(curTab);
-  TABS.forEach(x=>{const e=$('s-'+x);e.classList.remove('inR','inL');e.classList.toggle('act',x===t);$('n-'+x).classList.toggle('act',x===t)});
-  $('s-'+t).classList.add(di>0?'inR':'inL');sfx('nav');
-  curTab=t;if(!fromPop){tabTrail.push(t);navPush('tab',{tab:t})}
-  $('navInd').style.transform='translateX('+(TABS.indexOf(t)*100)+'%)';window.scrollTo(0,0);refresh();
- };
- const flight=$('navFlight');
- if(!flight||window.matchMedia('(prefers-reduced-motion: reduce)').matches){change();return}
- navBusy=true;flight.classList.remove('fly');void flight.offsetWidth;flight.classList.add('fly');
- setTimeout(change,620);
- setTimeout(()=>{
-  flight.classList.remove('fly');navBusy=false;
-  const queued=navQueued;navQueued=null;
-  if(queued&&queued.tab!==curTab)show(queued.tab,queued.fromPop);
- },1500);
+ const di=TABS.indexOf(t)-TABS.indexOf(curTab);
+ TABS.forEach(x=>{const e=$('s-'+x);e.classList.remove('inR','inL');e.classList.toggle('act',x===t);$('n-'+x).classList.toggle('act',x===t)});
+ $('s-'+t).classList.add(di>0?'inR':'inL');sfx('nav');
+ curTab=t;if(!fromPop){tabTrail.push(t);navPush('tab',{tab:t})}
+ $('navInd').style.transform='translateX('+(TABS.indexOf(t)*100)+'%)';window.scrollTo(0,0);refresh();
 }
 TABS.forEach(x=>$('n-'+x).onclick=()=>show(x));
 history.replaceState({gaita:true,kind:'root',tab:'home'},'');
