@@ -53,12 +53,15 @@
   });
   if(!candidates.length)return null;
   const weak=candidates.filter(c=>c.attempted&&c.accuracy!==null&&c.accuracy<0.8);
+  const weakAreas=weak.reduce((map,item)=>{map[item.area]=(map[item.area]||0)+1;return map;},{});
   const due=candidates.filter(c=>c.dueNow);
   let chosen;
   if(due.length)chosen=due.sort((a,b)=>(a.accuracy??1)-(b.accuracy??1)||a.levelNumber-b.levelNumber)[0];
-  else if(weak.length)chosen=weak.sort((a,b)=>a.accuracy-b.accuracy||a.levelNumber-b.levelNumber)[0];
+  else if(weak.length)chosen=weak.sort((a,b)=>(weakAreas[b.area]||0)-(weakAreas[a.area]||0)||a.accuracy-b.accuracy||a.levelNumber-b.levelNumber)[0];
   else chosen=candidates.find(c=>!c.attempted)||candidates.find(c=>c.accuracy!==null&&c.accuracy<0.9)||candidates[0];
-  return Object.assign({},chosen,{areaLabel:chosen.area,accuracyPercent:chosen.accuracy===null?null:Math.round(chosen.accuracy*100),levelTitle:(track.find(x=>x.id===chosen.levelId)||{}).title||''});
+  const weaknessCount=weakAreas[chosen.area]||0;
+  const reason=chosen.dueNow?chosen.reason:weaknessCount>1?'Dificuldade recorrente em '+chosen.area+': '+weaknessCount+' conteúdos abaixo de 80%':chosen.reason;
+  return Object.assign({},chosen,{reason,weaknessCount,areaLabel:chosen.area,accuracyPercent:chosen.accuracy===null?null:Math.round(chosen.accuracy*100),levelTitle:(track.find(x=>x.id===chosen.levelId)||{}).title||''});
  }
  root.GaitaTeacher=Object.freeze({recommendNext,AREAS});
 })(typeof window!=='undefined'?window:globalThis);
