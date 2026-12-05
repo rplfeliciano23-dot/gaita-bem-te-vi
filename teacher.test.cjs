@@ -34,7 +34,7 @@ assert.notEqual(onlyFirst.id,'w3','Não deve recomendar conteúdos de etapas ain
 assert.match(html,/gaita-teacher\.js/);
 assert.match(html,/renderAdaptiveTeacher\(box\)/);
 assert.match(sw,/gaita-teacher\.js/);
-assert.match(sw,/const CACHE = CACHE_PREFIX \\+ 'v\\d+'/,'O cache offline deve ter versão numérica atualizável');
+assert.match(sw,/const CACHE = CACHE_PREFIX \+ 'v\d+'/,'O cache offline deve ter versão numérica atualizável');
 console.log('OK: professor prioriza dificuldades e revisões vencidas sem ultrapassar desbloqueios.');
 
 const adaptiveState={skip:2,learning:{competencies:{},adaptive:{exercises:{}}}};
