@@ -90,6 +90,9 @@ jobs:
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
           PY
 
+      - name: Sincronizar arquivos e plugins
+        run: npx cap sync android
+
       - name: Configurar navegação do botão voltar e ícone original
         shell: bash
         run: |
@@ -156,6 +159,8 @@ jobs:
           xml = '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@drawable/ic_launcher_foreground"/></adaptive-icon>'
           (adaptive / 'ic_launcher.xml').write_text(xml, encoding='utf-8')
           (adaptive / 'ic_launcher_round.xml').write_text(xml, encoding='utf-8')
+          # Remove o vetor padrão do Capacitor, que tinha prioridade sobre a imagem PNG.
+          (root / 'drawable-anydpi-v24' / 'ic_launcher_foreground.xml').unlink(missing_ok=True)
           # Declara explicitamente os ícones no manifesto nativo.
           import xml.etree.ElementTree as ET
           manifest = Path('android/app/src/main/AndroidManifest.xml')
@@ -167,9 +172,6 @@ jobs:
           app.set('{'+android_uri+'}roundIcon', '@mipmap/ic_launcher_round')
           tree.write(manifest, encoding='utf-8', xml_declaration=True)
           PY
-      - name: Sincronizar arquivos e plugins
-        run: npx cap sync android
-
       - name: Compilar APK de instalação
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
