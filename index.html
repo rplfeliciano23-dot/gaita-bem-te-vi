@@ -1650,7 +1650,23 @@ function renderSkillEvolutionDashboard(){
  window.GaitaCurriculum.TRACK.forEach(level=>{
   const skill=window.GaitaTeacher.getSkillProgress(S,level.id);
   const stored=S.learning&&S.learning.competencies&&S.learning.competencies[level.id];
-  const history=stored&&Array.isArray(stored.history)?stored.history:[];
+  const history=stored&&Array.isArray(stored.history)?stored.history.slice():[];
+  const known=new Set(history.map(item=>String(item.activityId)+'|'+String(item.at)));
+  const legacyAttempts=S.learning&&Array.isArray(S.learning.attempts)?S.learning.attempts:[];
+  legacyAttempts.forEach(attempt=>{
+   const kind=attempt.activityType==='lesson'?'lesson':attempt.activityType==='song'?'song':'activity';
+   const ids=kind==='lesson'?level.lessonIds:kind==='song'?level.songTitles:level.activityIds;
+   if(!ids||!ids.some(id=>String(id)===String(attempt.activityId)))return;
+   const key=String(attempt.activityId)+'|'+String(attempt.at);
+   if(known.has(key))return;
+   history.push({activityId:String(attempt.activityId),accuracy:Math.max(0,Math.min(1,Number(attempt.accuracy)||0)),at:attempt.at});
+   known.add(key);
+  });
+  history.sort((a,b)=>new Date(a.at||0)-new Date(b.at||0));
+  const recentFive=history.slice(-5);
+  const recentAverage=recentFive.length?Math.round(recentFive.reduce((sum,item)=>sum+Math.max(0,Math.min(1,Number(item.accuracy)||0)),0)/recentFive.length*100):0;
+  const mastered=skill.mastered||(history.length>=5&&recentAverage>=85&&history.slice(-3).every(item=>Number(item.accuracy)>=0.8));
+  const attemptCount=history.length;
   const card=document.createElement('article');
   card.className='card';
   card.style.cssText='margin:0;min-width:0';
@@ -1665,9 +1681,9 @@ function renderSkillEvolutionDashboard(){
   const points=Object.keys(daily).sort().slice(-14).map(key=>({key,value:daily[key].reduce((a,b)=>a+b,0)/daily[key].length}));
   const title='Nível '+level.number+' · '+level.title;
   let status='Ainda sem dados',statusColor='var(--muted)';
-  if(skill.mastered){status='Habilidade dominada';statusColor='var(--good,#27865b)'}
-  else if(skill.attemptCount>=3&&skill.percent>=75){status='Próxima do domínio';statusColor='var(--gold2)'}
-  else if(skill.attemptCount){status=skill.status==='reinforce'?'Precisa de reforço':'Em desenvolvimento';statusColor='var(--ink)'}
+  if(mastered){status='Habilidade dominada';statusColor='var(--good,#27865b)'}
+  else if(attemptCount>=3&&recentAverage>=75){status='Próxima do domínio';statusColor='var(--gold2)'}
+  else if(attemptCount){status=recentAverage<65?'Precisa de reforço':'Em desenvolvimento';statusColor='var(--ink)'}
   let graph='<div class="mut" style="padding:20px 4px;text-align:center">Faça uma atividade deste nível para iniciar o gráfico.</div>';
   if(points.length){
    const w=320,h=104,left=24,right=8,top=8,bottom=22;
@@ -1677,9 +1693,9 @@ function renderSkillEvolutionDashboard(){
    const first=points[0].key.slice(8)+'/'+points[0].key.slice(5,7),last=points[points.length-1].key.slice(8)+'/'+points[points.length-1].key.slice(5,7);
    graph='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Evolução da precisão de '+escapeHTML(title)+'" style="display:block;width:100%;height:auto;overflow:visible"><line x1="'+left+'" y1="'+(top+(100-80)*(h-top-bottom)/100)+'" x2="'+(w-right)+'" y2="'+(top+(100-80)*(h-top-bottom)/100)+'" stroke="var(--line,#999)" stroke-dasharray="3 4"/><line x1="'+left+'" y1="'+(h-bottom)+'" x2="'+(w-right)+'" y2="'+(h-bottom)+'" stroke="var(--line,#999)"/><text x="2" y="'+(top+4)+'" font-size="9" fill="currentColor">100%</text><text x="5" y="'+(top+(100-80)*(h-top-bottom)/100+3)+'" font-size="9" fill="currentColor">80%</text><polyline points="'+poly+'" fill="none" stroke="var(--gold2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+circles+'<text x="'+left+'" y="'+(h-5)+'" font-size="9" fill="currentColor">'+first+'</text><text x="'+(w-right)+'" y="'+(h-5)+'" text-anchor="end" font-size="9" fill="currentColor">'+last+'</text></svg>';
   }
-  const pct=skill.attemptCount?skill.percent+'%':'—';
-  const near=skill.mastered?'Domínio alcançado':skill.attemptCount>=3&&skill.percent>=75?'Faltam consistência e/ou tentativas para confirmar o domínio':'Meta: 5 tentativas, média de 85% e 3 resultados recentes de pelo menos 80%';
-  card.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="line-height:1.3">'+escapeHTML(title)+'</b><span style="font-size:11px;font-weight:800;color:'+statusColor+';text-align:right">'+status+'</span></div><div style="display:flex;gap:12px;margin:9px 0 2px"><div><b style="font-size:22px">'+pct+'</b><div class="mut" style="font-size:11px">média recente</div></div><div><b style="font-size:22px">'+skill.attemptCount+'</b><div class="mut" style="font-size:11px">tentativas</div></div></div>'+graph+'<p class="mut" style="font-size:11px;margin:2px 0 0">'+near+'</p>';
+  const pct=attemptCount?recentAverage+'%':'—';
+  const near=mastered?'Domínio alcançado':attemptCount>=3&&recentAverage>=75?'Faltam consistência e/ou tentativas para confirmar o domínio':'Meta: 5 tentativas, média de 85% e 3 resultados recentes de pelo menos 80%';
+  card.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="line-height:1.3">'+escapeHTML(title)+'</b><span style="font-size:11px;font-weight:800;color:'+statusColor+';text-align:right">'+status+'</span></div><div style="display:flex;gap:12px;margin:9px 0 2px"><div><b style="font-size:22px">'+pct+'</b><div class="mut" style="font-size:11px">média recente</div></div><div><b style="font-size:22px">'+attemptCount+'</b><div class="mut" style="font-size:11px">tentativas</div></div></div>'+graph+'<p class="mut" style="font-size:11px;margin:2px 0 0">'+near+'</p>';
   grid.appendChild(card);
  });
  host.appendChild(grid);
