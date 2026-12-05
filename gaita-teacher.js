@@ -9,6 +9,7 @@
   8:'cromatismo e técnicas profissionais',9:'percepção auditiva',10:'repertório e performance'
  };
  function record(obj,key){return obj&&obj[key]&&typeof obj[key]==='object'?obj[key]:null}
+ function rawValue(obj,key){return obj&&Object.prototype.hasOwnProperty.call(obj,key)?obj[key]:undefined}
  function itemScore(state,kind,id){
   const best=record(state.best,(kind==='lesson'?'l:':kind==='song'?'s:':'a:')+id);
   const work=kind==='activity'?record(state.best,'w:'+id):null;
@@ -18,9 +19,10 @@
    const chosen=candidates.reduce((a,b)=>Number(b.acc||0)>Number(a.acc||0)?b:a);
    return {accuracy:Math.max(0,Math.min(1,Number(chosen.acc)||0)),stars:Math.max(0,Math.min(3,Number(chosen.st)||0)),attempted:true};
   }
-  if(kind==='lesson'&&record(state.th,id))return {accuracy:Math.max(0,Math.min(1,Number(state.th[id])/3)),stars:Number(state.th[id])||0,attempted:true};
-  const done=record(state.done,id);
-  if(done)return {accuracy:Math.max(0,Math.min(1,Number(done[id])/3)),stars:Number(done[id])||0,attempted:true};
+  const theory=kind==='lesson'?rawValue(state.th,id):undefined;
+  if(theory!==undefined)return {accuracy:Math.max(0,Math.min(1,Number(theory)/3)),stars:Number(theory)||0,attempted:true};
+  const done=rawValue(state.done,id);
+  if(done!==undefined)return {accuracy:Math.max(0,Math.min(1,Number(done)/3)),stars:Number(done)||0,attempted:true};
   return {accuracy:null,stars:0,attempted:false};
  }
  function recommendNext(state,options){
@@ -39,7 +41,7 @@
     const review=record(reviews,key)||record(reviews,id);
     const due=review&&review.dueAt?Date.parse(review.dueAt):NaN;
     const last=attempts.filter(a=>String(a.activityId)===String(id)).slice(-1)[0];
-    const accuracy=evidence.attempted?evidence.accuracy:(last&&Number.isFinite(Number(last.accuracy))?Math.max(0,Math.min(1,Number(last.accuracy))):null);
+    const accuracy=last&&Number.isFinite(Number(last.accuracy))?Math.max(0,Math.min(1,Number(last.accuracy))):evidence.attempted?evidence.accuracy:null;
     const attempted=evidence.attempted||!!last;
     const dueNow=Number.isFinite(due)&&due<=now;
     const weak=accuracy!==null&&accuracy<0.8;
