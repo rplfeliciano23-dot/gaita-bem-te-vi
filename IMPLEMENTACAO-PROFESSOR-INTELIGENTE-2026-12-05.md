@@ -34,3 +34,15 @@ Também foi feita verificação de sintaxe do JavaScript inline da página e exe
 ## Limitações conhecidas
 
 A qualidade das recomendações depende dos resultados que o app já consegue medir e registrar. O professor não mede fluxo de ar fisicamente, não escuta gravações externas nem separa instrumentos de um MP3. As áreas de habilidade são associadas ao mapa curricular atual e podem ser refinadas com mais evidências pedagógicas.
+
+## Segunda camada — evolução e dificuldade adaptativa
+
+- Cada conclusão de aula, treino, atividade ou música acrescenta evidência ao histórico da habilidade associada ao nível curricular. O histórico por habilidade é limitado aos 30 registros mais recentes; por exercício, aos 12 mais recentes.
+- O resumo da habilidade considera as cinco tentativas mais recentes e mostra média, quantidade de tentativas e estado: em andamento, em desenvolvimento, reforçar ou dominado.
+- Um conteúdo só é marcado como dominado após pelo menos cinco tentativas, média recente de 85% ou mais e as três tentativas mais recentes com pelo menos 80%. A classificação é informativa; não altera os desbloqueios legados.
+- A dificuldade de cada exercício vai de 1 a 5. Começa no nível 3; resultado abaixo de 60% reduz um nível. Duas tentativas consecutivas com pelo menos 85% aumentam um nível. O limite é sempre 1–5.
+- A habilidade geral pode recomendar começar um exercício em nível 2 quando a média recente estiver abaixo de 60%, ou nível 4 quando já estiver dominada e o exercício ainda não tiver histórico.
+- O ajuste atua na velocidade (BPM) e no intervalo entre notas, sem reescrever os dados originais da atividade. Dificuldades menores usam andamento mais lento e mais tempo entre notas; dificuldades maiores fazem o contrário.
+- A tela de recomendação mostra o progresso da habilidade e o nível do próximo desafio. O histórico é gravado junto ao estado local existente, sem conta, nuvem ou serviço externo.
+- Os testes verificam regressão para exercício mais fácil, aumento gradual após consistência, critério de domínio e início facilitado para habilidade fraca.
+- A adaptação de andamento e espaçamento está conectada às atividades práticas e aos treinos. Não altera a dificuldade do catálogo original, XP, estrelas ou regras de desbloqueio.
