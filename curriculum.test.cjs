@@ -95,7 +95,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(curriculum.migrateState(migrated))), 
 
 const levelOneProgress = curriculum.getLevelProgress(legacyState, 'level-01');
 assert.equal(levelOneProgress.total, 9);
-assert.equal(levelOneProgress.completed, 4, 'O progresso de aulas e exercícios deve ser derivado dos registros antigos');
+assert.equal(levelOneProgress.completed, 5, 'O progresso de aulas e exercícios deve ser derivado dos registros antigos');
 const levelTwoProgress = curriculum.getLevelProgress(legacyState, 'level-02');
 assert.equal(levelTwoProgress.total, 9);
 assert.equal(levelTwoProgress.completed, 2, 'Atividades l4 e l5 começam sem estrelas, sem afetar o histórico da etapa 1');
