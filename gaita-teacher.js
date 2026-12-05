@@ -63,5 +63,63 @@
   const reason=chosen.dueNow?chosen.reason:weaknessCount>1?'Dificuldade recorrente em '+chosen.area+': '+weaknessCount+' conteúdos abaixo de 80%':chosen.reason;
   return Object.assign({},chosen,{reason,weaknessCount,areaLabel:chosen.area,accuracyPercent:chosen.accuracy===null?null:Math.round(chosen.accuracy*100),levelTitle:(track.find(x=>x.id===chosen.levelId)||{}).title||''});
  }
- root.GaitaTeacher=Object.freeze({recommendNext,AREAS});
+
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ function levelForItem(kind,id){
+  const field=kind==='lesson'?'lessonIds':kind==='song'?'songTitles':'activityIds';
+  return trackForEach(level=>level[field]&&level[field].some(value=>String(value)===String(id)));
+ }
+ function trackForEach(fn){const list=root.GaitaCurriculum&&root.GaitaCurriculum.TRACK||[];return list.find(fn)||null}
+ function recordPerformance(state,attempt){
+  if(!state||typeof state!=='object'||!attempt)return null;
+  state.learning=state.learning&&typeof state.learning==='object'?state.learning:{};
+  const learning=state.learning;
+  learning.competencies=learning.competencies&&typeof learning.competencies==='object'?learning.competencies:{};
+  learning.adaptive=learning.adaptive&&typeof learning.adaptive==='object'?learning.adaptive:{};
+  learning.adaptive.exercises=learning.adaptive.exercises&&typeof learning.adaptive.exercises==='object'?learning.adaptive.exercises:{};
+  const kind=attempt.activityType==='lesson'?'lesson':attempt.activityType==='song'?'song':'activity';
+  const id=String(attempt.activityId||'');
+  const level=levelForItem(kind,id);
+  if(!id||!level)return null;
+  const score=clamp(Number(attempt.accuracy)||0,0,1);
+  const entry={activityId:id,accuracy:score,stars:clamp(Number(attempt.stars)||0,0,3),at:attempt.at||new Date().toISOString()};
+  const skill=learning.competencies[level.id]&&typeof learning.competencies[level.id]==='object'?learning.competencies[level.id]:{history:[]};
+  skill.history=Array.isArray(skill.history)?skill.history:[];
+  skill.history.push(entry);if(skill.history.length>30)skill.history.splice(0,skill.history.length-30);
+  const recent=skill.history.slice(-5),avg=recent.reduce((sum,item)=>sum+clamp(Number(item.accuracy)||0,0,1),0)/recent.length;
+  const lastThree=skill.history.slice(-3);
+  skill.average=avg;skill.attemptCount=skill.history.length;
+  skill.mastered=skill.history.length>=5&&avg>=0.85&&lastThree.length===3&&lastThree.every(item=>Number(item.accuracy)>=0.8);
+  skill.status=skill.mastered?'mastered':skill.history.length<2?'in_progress':avg<0.65?'reinforce':'developing';
+  skill.lastAttemptAt=entry.at;learning.competencies[level.id]=skill;
+  const ex=learning.adaptive.exercises[id]&&typeof learning.adaptive.exercises[id]==='object'?learning.adaptive.exercises[id]:{history:[],difficulty:3};
+  ex.history=Array.isArray(ex.history)?ex.history:[];ex.history.push(entry);if(ex.history.length>12)ex.history.splice(0,ex.history.length-12);
+  const last=ex.history.slice(-2);
+  let difficulty=clamp(Number(ex.difficulty)||3,1,5);
+  if(score<0.6)difficulty=Math.max(1,difficulty-1);
+  else if(last.length===2&&last.every(item=>Number(item.accuracy)>=0.85))difficulty=Math.min(5,difficulty+1);
+  ex.difficulty=difficulty;ex.lastAccuracy=score;ex.updatedAt=entry.at;learning.adaptive.exercises[id]=ex;
+  return {levelId:level.id,levelNumber:level.number,average:avg,attemptCount:skill.attemptCount,mastered:skill.mastered,status:skill.status,difficulty};
+ }
+ function getSkillProgress(state,levelId){
+  const skill=record(record(state&&state.learning,'competencies'),String(levelId));
+  const history=skill&&Array.isArray(skill.history)?skill.history:[];
+  const recent=history.slice(-5),average=recent.length?recent.reduce((sum,item)=>sum+clamp(Number(item.accuracy)||0,0,1),0)/recent.length:null;
+  return {attemptCount:history.length,average,percent:average===null?0:Math.round(average*100),mastered:!!(skill&&skill.mastered),status:skill&&skill.status||'not_started'};
+ }
+ function getAdaptiveSettings(state,activityId,baseBpm,baseDuration){
+  const learning=record(state,'learning')||{},adaptive=record(learning,'adaptive')||{},exercises=record(adaptive,'exercises')||{};
+  const exercise=record(exercises,String(activityId))||{},level=levelForItem('activity',activityId);
+  const skill=level?getSkillProgress(state,level.id):{average:null,mastered:false};
+  let difficulty=clamp(Number(exercise.difficulty)||3,1,5);
+  if(!exercise.history||!exercise.history.length){
+   if(skill.average!==null&&skill.average<0.6)difficulty=2;
+   else if(skill.mastered)difficulty=4;
+  }
+  const tempo=[0.75,0.875,1,1.1,1.2][difficulty-1];
+  const spacing=[1.3,1.15,1,0.9,0.82][difficulty-1];
+  return {difficulty,baseBpm:Number(baseBpm)||60,bpm:clamp(Math.round((Number(baseBpm)||60)*tempo),40,140),baseDuration:Number(baseDuration)||1,duration:Math.max(0.35,Math.round((Number(baseDuration)||1)*spacing*100)/100),skillAverage:skill.average,skillStatus:skill.status||'not_started'};
+ }
+
+ root.GaitaTeacher=Object.freeze({recommendNext,AREAS,recordPerformance,getSkillProgress,getAdaptiveSettings});
 })(typeof window!=='undefined'?window:globalThis);
