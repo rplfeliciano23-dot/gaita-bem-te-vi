@@ -1,11 +1,9 @@
 // Gaita Game | Bem-te-vi interativo v16
 // Cache isolado para não apagar nem devolver arquivos de outros aplicativos no mesmo domínio.
 const CACHE_PREFIX = 'gaita-bem-te-vi-';
-const CACHE = CACHE_PREFIX + 'v25';
+const CACHE = CACHE_PREFIX + 'v26';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './bem-te-vi-voando.gif',
-  './assets/nav-flight/source-00.b64', './assets/nav-flight/source-01.b64', './assets/nav-flight/source-02.b64',
-  './assets/nav-flight/source-03.b64', './assets/nav-flight/source-03b.b64', './assets/nav-flight/source-04.b64', './assets/nav-flight/source-05.b64',
   './fundo-natureza.webp', './mascote-bem-te-vi.png', './mascote-bem-te-vi-tocando.png',
   './textura-tronco.svg', './gaita-architecture.js', './gaita-audio.js', './cloud-config.example.js'
 ];
