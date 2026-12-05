@@ -426,6 +426,18 @@ nav button.act{color:#ffe18a}
 
  <section class="scr" id="s-songs">
   <h2 style="margin:4px 0 12px">Músicas</h2><div class="row" id="sFilter"><button data-f="all">Todas</button><button data-f="easy">Fácil</button><button data-f="mid">Médio</button><button data-f="imp">Importadas</button><button data-f="fav">♥ Favoritas</button><button data-f="recent">◷ Recentes</button></div><div id="songs"></div>
+  <div class="card" id="jamCard">
+   <div class="row" style="justify-content:space-between;align-items:center"><b>🎸 Toque junto com a música</b><span class="mut">Acompanhamento original</span></div>
+   <p class="mut" style="margin:4px 0 12px">Treine com uma base instrumental criada pelo próprio app. A tablatura avança no ritmo para você tocar a melodia na gaita.</p>
+   <div class="row" style="justify-content:space-between"><span><b id="jamStatus">Pronto para tocar</b></span><span class="mut" id="jamBar">Compasso 1 de 4</span></div>
+   <div class="row" style="gap:5px;flex-wrap:nowrap" id="jamTab" aria-label="Tablatura sincronizada">
+    <span class="chip b">4</span><span class="chip d">-4</span><span class="chip b">5</span><span class="chip d">-5</span><span class="chip b">6</span><span class="chip d">-6</span><span class="chip b">5</span><span class="chip b">4</span>
+   </div>
+   <div class="srow"><label for="jamTempo">Velocidade</label><span><input id="jamTempo" type="range" min="60" max="120" value="80"><b id="jamTempoValue">80 BPM</b></span></div>
+   <div id="jamCountdown" aria-live="assertive" style="display:none;text-align:center;font-size:clamp(34px,9vw,54px);font-weight:900;letter-spacing:2px;padding:14px;color:var(--text)">3</div><p class="mut" style="margin:4px 0">A música começa sempre depois da contagem: 3, 2, 1, COMEÇA!</p>
+   <div class="row" style="margin:12px 0 0"><button class="go big" id="jamStart" style="flex:1">▶ Começar acompanhamento</button><button id="jamReset">↺ Reiniciar</button></div>
+   <p class="mut" style="margin:10px 0 0">Progressão: Dó · Fá · Sol · Dó. Primeiro acompanhe a tablatura; depois toque junto com a base.</p>
+  </div>
   <div class="card"><label class="btn" style="display:block;text-align:center">🎵 Importar MIDI ou MP3<input type="file" id="file" accept=".mid,.midi,.mp3,.wav,.m4a,.ogg,audio/*" multiple hidden></label><p class="mut" id="impMsg">O app converte as notas para furos da sua gaita e transpõe para caber nela. MP3 só funciona bem com melodia solo (uma voz ou instrumento).</p></div>
  </section>
 </div>
@@ -1839,6 +1851,71 @@ applyBackgroundIntensity(initialBgIntensity);
 $('bgIntensity').oninput=()=>{const v=+$('bgIntensity').value;S.bgIntensity=v;applyBackgroundIntensity(v);save()};
 $('bgReset').onclick=()=>{S.bgIntensity=70;applyBackgroundIntensity(70);save();toast('Plano de fundo restaurado para 70%')};
 
+/* acompanhamento musical sincronizado */
+const JAM_STEPS=[{v:'4',d:'b'},{v:'-4',d:'d'},{v:'5',d:'b'},{v:'-5',d:'d'},{v:'6',d:'b'},{v:'-6',d:'d'},{v:'5',d:'b'},{v:'4',d:'b'},{v:'4',d:'b'},{v:'-4',d:'d'},{v:'5',d:'b'},{v:'-5',d:'d'},{v:'6',d:'b'},{v:'-6',d:'d'},{v:'5',d:'b'},{v:'4',d:'b'}];
+const JAM_CHORDS=[[261.63,329.63,392.00],[349.23,440.00,523.25],[392.00,493.88,587.33],[261.63,329.63,392.00]];
+let jamTimer=null,jamStartAt=0,jamNext=0,jamBeat=0,jamPlaying=false,jamAudio=null;
+function jamTone(freq,when,duration,volume,type='triangle'){
+ const a=jamAudio||ac(),o=a.createOscillator(),g=a.createGain();
+ o.type=type;o.frequency.setValueAtTime(freq,when);g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(volume,when+.012);g.gain.exponentialRampToValueAtTime(.0001,when+duration);
+ o.connect(g);g.connect(a.destination);o.start(when);o.stop(when+duration+.025);
+}
+function jamBacking(beat,when){
+ const chord=JAM_CHORDS[Math.floor(beat/4)%4];
+ if(beat%4===0||beat%4===2){
+  chord.forEach((f,i)=>jamTone(f,when+i*.018,.24,.025,'triangle'));
+ }
+ const bass=[65.41,87.31,98,65.41][Math.floor(beat/4)%4];
+ jamTone(beat%2===0?bass:bass*1.5,when,.32,.055,'sine');
+}
+function jamRender(step,countdown=false){
+ const chips=[...$('jamTab').children];
+ chips.forEach((el,i)=>el.classList.toggle('cur',!countdown&&i===step%JAM_STEPS.length));
+ $('jamBar').textContent=countdown?'Preparação':('Compasso '+(Math.floor(step/4)+1)+' de 4');
+ $('jamStatus').textContent=countdown?'Prepare-se…':('Agora toque: '+JAM_STEPS[step%JAM_STEPS.length].v+(JAM_STEPS[step%JAM_STEPS.length].d==='b'?' · soprar':' · aspirar'));
+}
+function jamStop(reset=false){
+ if(jamTimer){clearInterval(jamTimer);jamTimer=null}
+ jamPlaying=false;
+ if($('jamCountdown'))$('jamCountdown').style.display='none';
+ if($('jamStart'))$('jamStart').textContent='▶ Começar acompanhamento';
+ if(reset){jamBeat=0;[...$('jamTab').children].forEach(x=>x.classList.remove('cur'));$('jamStatus').textContent='Pronto para tocar';$('jamBar').textContent='Compasso 1 de 4'}
+}
+function jamStart(){
+ if(jamPlaying){jamStop();return}
+ try{jamAudio=ac()}catch(e){$('jamStatus').textContent='Áudio indisponível neste aparelho';return}
+ const bpm=Number($('jamTempo').value)||80,beatSec=60/bpm;
+ jamStop(true);jamPlaying=true;$('jamStart').textContent='■ Parar acompanhamento';
+ const countEl=$('jamCountdown');
+ countEl.style.display='block';countEl.textContent='3';
+ $('jamStatus').textContent='Prepare sua gaita…';$('jamBar').textContent='Contagem regressiva';
+ jamStartAt=jamAudio.currentTime+3.05;
+ jamNext=0;jamBeat=0;
+ // Sinais sonoros e visuais em 3, 2, 1; a base entra exatamente após a contagem.
+ [0,1,2].forEach(i=>jamTone(880, jamAudio.currentTime+i, .12, .045, 'square'));
+ jamTimer=setInterval(()=>{
+  if(!jamPlaying)return;
+  const now=jamAudio.currentTime;
+  const remaining=jamStartAt-now;
+  if(remaining>0){
+   countEl.style.display='block';
+   countEl.textContent=String(Math.max(1,Math.ceil(remaining)));
+  }else if(countEl.style.display!=='none'){
+   countEl.textContent='COMEÇA!';
+   setTimeout(()=>{if(countEl&&jamPlaying)countEl.style.display='none'},550);
+   $('jamStatus').textContent='Acompanhamento iniciado!';
+  }
+  while(jamNext<16&&jamStartAt+jamNext*beatSec<=now+.12){
+   const when=jamStartAt+jamNext*beatSec;
+   jamBacking(jamNext,when);jamRender(jamNext);jamBeat=jamNext;
+   jamNext++;
+  }
+  if(jamNext>=16&&now>jamStartAt+16*beatSec){jamStop();$('jamStatus').textContent='Muito bem! Quer repetir?';$('jamBar').textContent='Concluído';[...$('jamTab').children].forEach(x=>x.classList.remove('cur'))}
+ },25);
+}
+$('jamTempo').oninput=()=>{$('jamTempoValue').textContent=$('jamTempo').value+' BPM';if(jamPlaying){jamStop(true);jamStart()}};
+$('jamStart').onclick=jamStart;
+$('jamReset').onclick=()=>jamStop(true);
 /* início */
 (function(){const h=document.getElementById('harp');h.className='hp';let a='',c='',z='';for(let i=1;i<=10;i++){a+=`<div class="c b" id="b${i}"></div>`;c+=`<div class="hn" id="hn${i}">${i}</div>`;z+=`<div class="c d" id="d${i}"></div>`}
  h.innerHTML=`<div class="hrow">${a}</div><div class="hbody"><i class="hlab">BEM-TE-VI</i><i class="hkey" id="hkey">C</i><div class="hcomb">${c}</div></div><div class="hrow">${z}</div>`})();
