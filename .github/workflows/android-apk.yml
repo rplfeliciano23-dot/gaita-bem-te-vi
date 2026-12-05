@@ -126,7 +126,7 @@ jobs:
           from pathlib import Path
           from PIL import Image, ImageFile
           ImageFile.LOAD_TRUNCATED_IMAGES = True
-          source = Path('bem-te-vi-icon.jpg')
+          source = Path('bem-te-vi-icon.png')
           if not source.is_file(): raise SystemExit('Imagem original do Bem-te-vi não encontrada')
           original = Image.open(source).convert('RGBA')
           # Usa a arte aprovada em todos os ícones web e Android, sem o ícone padrão.
